@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}500 — System Exception — VIGIL//AI{% endblock %}
+{% block content %}
+<div class="container py-5 text-center my-auto">
+    <div class="panel mx-auto p-5" style="max-width: 480px; border-left: 2px solid var(--signal-crimson);">
+        <span class="badge-precision badge-precision-crimson font-monospace mb-3">EXCEPTION 500</span>
+        <h1 class="display-3 fw-bold text-crimson font-monospace mb-2">500</h1>
+        <h3 class="text-white fw-bold mb-2" style="font-size: 1.25rem;">Internal Pipeline Exception</h3>
+        <p class="text-sand-muted small mb-4">{{ error or "An unexpected runtime error interrupted pipeline processing." }}</p>
+        <a href="{{ url_for('main_bp.index') }}" class="btn-tactical btn-tactical-outline">
+            <i class="bi bi-arrow-clockwise me-1"></i> RE-INITIALIZE ROUTE
+        </a>
+    </div>
+</div>
+{% endblock %}

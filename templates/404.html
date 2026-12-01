@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}404 — Endpoint Not Found — VIGIL//AI{% endblock %}
+{% block content %}
+<div class="container py-5 text-center my-auto">
+    <div class="panel mx-auto p-5" style="max-width: 480px;">
+        <span class="badge-precision badge-precision-amber font-monospace mb-3">ERROR 404</span>
+        <h1 class="display-3 fw-bold text-white font-monospace mb-2">404</h1>
+        <h3 class="text-white fw-bold mb-2" style="font-size: 1.25rem;">Endpoint Not Located</h3>
+        <p class="text-sand-muted small mb-4">The requested interface route or telemetry resource does not exist in the active routing registry.</p>
+        <a href="{{ url_for('main_bp.index') }}" class="btn-tactical btn-tactical-amber">
+            <i class="bi bi-arrow-left me-1"></i> RETURN TO MAIN CONTROL
+        </a>
+    </div>
+</div>
+{% endblock %}

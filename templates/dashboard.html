@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Vigilance Analytics & Telemetry — VIGIL//AI{% endblock %}
+
+{% block extra_css %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+    <!-- Analytical Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge-precision badge-precision-neutral font-monospace">DATABASE: RELATIONAL TELEMETRY</span>
+                <span class="text-sand-muted small font-monospace">SYNCHRONIZED</span>
+            </div>
+            <h1 class="h3 text-white fw-bold mb-0" style="letter-spacing: -0.02em;">Detection Analytics &amp; Incident Metrics</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn-tactical btn-tactical-outline btn-sm" id="btnRefreshAnalytics" title="Query Fresh Database Aggregations">
+                <i class="bi bi-arrow-clockwise text-amber me-1"></i>
+                <span class="font-monospace small">SYNC TELEMETRY</span>
+            </button>
+            <a href="{{ url_for('report_bp.reports_list_page') }}" class="btn-tactical btn-tactical-amber btn-sm">
+                <i class="bi bi-journal-text me-1"></i>
+                <span>SESSION LOG ARCHIVE</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Top KPI Metric Row -->
+    <div class="row g-3 mb-4">
+        <!-- KPI 1: Total Monitored Time -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="metric-label mb-0">TOTAL ACQUISITION TIME</span>
+                    <i class="bi bi-stopwatch text-sand-muted"></i>
+                </div>
+                <div class="metric-value text-amber font-monospace" id="kpiTotalDuration" style="font-size: 1.75rem;">0s</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" id="kpiTotalSessions" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Across 0 recorded sessions
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Drowsiness Events -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100" style="border-left: 2px solid var(--signal-crimson);">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="metric-label mb-0">DROWSY INCIDENTS</span>
+                    <i class="bi bi-exclamation-octagon text-crimson"></i>
+                </div>
+                <div class="metric-value text-crimson font-monospace" id="kpiDrowsyEvents" style="font-size: 1.75rem;">0</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Critical threshold triggers
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: Eye Closures & Yawns -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="metric-label mb-0">CLOSURES &amp; YAWNS</span>
+                    <i class="bi bi-eye-slash text-sand-muted"></i>
+                </div>
+                <div class="metric-value text-sand font-monospace" id="kpiEyeYawns" style="font-size: 1.75rem;">0 / 0</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Ocular closures / Oral yawns
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: Mean Drowsiness Score -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100" style="border-left: 2px solid var(--signal-emerald);">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="metric-label mb-0">MEAN FATIGUE INDEX</span>
+                    <i class="bi bi-speedometer text-emerald"></i>
+                </div>
+                <div class="metric-value text-emerald font-monospace" id="kpiAvgScore" style="font-size: 1.75rem;">0.0%</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" id="kpiScoreAssessment" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Aggregate system score
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1: Progression & Type Distribution -->
+    <div class="row g-4 mb-4">
+        <!-- Chart 1: Fatigue Score Trend Across Recent Sessions -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2" style="border-color: var(--border-subtle) !important;">
+                    <div>
+                        <span class="metric-label mb-0">CHRONOLOGICAL TRENDS</span>
+                        <h5 class="text-white fw-bold mb-0" style="font-size: 1.05rem;">Fatigue Score Progression &amp; Incident Volume</h5>
+                    </div>
+                    <span class="badge-precision badge-precision-neutral font-monospace">LAST 10 SESSIONS</span>
+                </div>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="sessionTrendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 2: Event Type Breakdown (Pie / Doughnut) -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2" style="border-color: var(--border-subtle) !important;">
+                    <div>
+                        <span class="metric-label mb-0">INCIDENT BREAKDOWN</span>
+                        <h5 class="text-white fw-bold mb-0" style="font-size: 1.05rem;">Biometric Anomaly Distribution</h5>
+                    </div>
+                    <span class="badge-precision badge-precision-amber font-monospace">BY CATEGORY</span>
+                </div>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="eventDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 & Recent Sessions Table -->
+    <div class="row g-4">
+        <!-- Chart 3: Session Duration Distribution -->
+        <div class="col-xl-5 col-lg-5">
+            <div class="panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2" style="border-color: var(--border-subtle) !important;">
+                    <div>
+                        <span class="metric-label mb-0">SESSION LENGTH</span>
+                        <h5 class="text-white fw-bold mb-0" style="font-size: 1.05rem;">Acquisition Duration (Minutes)</h5>
+                    </div>
+                    <span class="badge-precision badge-precision-emerald font-monospace">HISTOGRAM</span>
+                </div>
+                <div style="position: relative; height: 260px; width: 100%;">
+                    <canvas id="sessionDurationChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sessions Quick Summary Table -->
+        <div class="col-xl-7 col-lg-7">
+            <div class="panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2" style="border-color: var(--border-subtle) !important;">
+                    <div>
+                        <span class="metric-label mb-0">SYSTEM LOG</span>
+                        <h5 class="text-white fw-bold mb-0" style="font-size: 1.05rem;">Recent Operational Sessions</h5>
+                    </div>
+                    <a href="{{ url_for('report_bp.reports_list_page') }}" class="font-monospace text-amber text-decoration-none small">
+                        VIEW COMPLETE LOGS <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table-precision" id="dashboardRecentTable">
+                        <thead>
+                            <tr>
+                                <th>SESSION ID</th>
+                                <th>START TIMESTAMP</th>
+                                <th>DURATION</th>
+                                <th>INCIDENTS</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardRecentBody">
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-sand-muted font-monospace">
+                                    <div class="spinner-border spinner-border-sm text-amber me-2" role="status"></div>
+                                    Querying database telemetry records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

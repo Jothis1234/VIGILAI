@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}System Architecture & Specifications — VIGIL//AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-5">
+    <div class="mx-auto" style="max-width: 960px;">
+        <!-- Header -->
+        <div class="mb-5 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge-precision badge-precision-amber font-monospace">SYSTEM ARCHITECTURE SPECIFICATION</span>
+                <span class="badge-precision badge-precision-neutral font-monospace">BCA CAPSTONE PROJECT</span>
+            </div>
+            <h1 class="h2 text-white fw-bold mb-2" style="letter-spacing: -0.02em;">
+                AI-Based Sleep &amp; Behavioral Drowsiness Detection System
+            </h1>
+            <p class="text-sand-muted mb-0" style="font-size: 1.05rem; line-height: 1.6;">
+                A non-invasive computer vision framework engineered for real-time operator vigilance estimation, biometric landmark extraction, and acoustic hazard mitigation.
+            </p>
+        </div>
+
+        <!-- Project Overview Panel -->
+        <div class="panel mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="badge-precision badge-precision-amber">01</span>
+                <h4 class="text-white fw-bold mb-0" style="font-size: 1.15rem;">Project Abstract &amp; Engineering Motivation</h4>
+            </div>
+            <p class="text-sand leading-relaxed" style="color: var(--text-sand) !important; font-size: 0.9375rem; line-height: 1.7;">
+                Operator fatigue and microsleep episodes represent primary causal factors in commercial transport incidents and automated machinery accidents worldwide. 
+                Invasive sensory systems (such as electroencephalogram headbands or steering pressure sensors) impose physical friction and are seldom sustained in continuous workflows.
+            </p>
+            <p class="text-sand-muted leading-relaxed mb-0" style="font-size: 0.9375rem; line-height: 1.7;">
+                VIGIL//AI implements a completely contactless optical pipeline utilizing standard desktop webcams. 
+                By fusing geometric eyelid calculations (Eye Aspect Ratio), oral cavity dynamics (Mouth Aspect Ratio), and 3D head-pose trajectory tracking (Perspective-n-Point Euler estimation), 
+                the engine continuously scores operator vigilance levels and dispatches sustained acoustic alarms before microsleep progresses into incident conditions.
+            </p>
+        </div>
+
+        <!-- Mathematical Algorithms Panel -->
+        <div class="panel mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="badge-precision badge-precision-amber">02</span>
+                <h4 class="text-white fw-bold mb-0" style="font-size: 1.15rem;">Mathematical Formulations &amp; Detection Algorithms</h4>
+            </div>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 rounded h-100" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="font-monospace text-amber fw-semibold small">1. EYE ASPECT RATIO (EAR)</span>
+                            <span class="badge-precision badge-precision-neutral font-monospace">OCULAR</span>
+                        </div>
+                        <p class="text-sand-muted small mb-2">
+                            Soukupov&aacute; &amp; &Ccaron;ech formulation computing Euclidean distance between 6 canonical eyelid vertices normalized by eye aperture width:
+                        </p>
+                        <div class="p-2 rounded font-monospace small text-center my-2 text-amber" style="background: #050608; border: 1px solid var(--border-subtle);">
+                            EAR = (||p2 - p6|| + ||p3 - p5||) / (2.0 * ||p1 - p4||)
+                        </div>
+                        <p class="text-sand-muted small mb-0" style="font-size: 0.75rem;">
+                            Sustained EAR &lt; 0.23 across &ge;20 consecutive frames triggers a confirmed closure alarm, filtering out involuntary blink reflexes.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 rounded h-100" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="font-monospace text-sand fw-semibold small">2. MOUTH ASPECT RATIO (MAR)</span>
+                            <span class="badge-precision badge-precision-neutral font-monospace">ORAL</span>
+                        </div>
+                        <p class="text-sand-muted small mb-2">
+                            Quantifies vertical labial elongation against horizontal mouth width to isolate involuntary yawns from speech or smiling:
+                        </p>
+                        <div class="p-2 rounded font-monospace small text-center my-2 text-sand" style="background: #050608; border: 1px solid var(--border-subtle);">
+                            MAR = (||v1|| + ||v2|| + ||v3||) / (2.0 * ||h||)
+                        </div>
+                        <p class="text-sand-muted small mb-0" style="font-size: 0.75rem;">
+                            Sustained MAR &ge; 0.60 across &ge;15 consecutive frames verifies an involuntary fatigue-induced yawn event.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 rounded h-100" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="font-monospace text-amber fw-semibold small">3. HEAD ATTITUDE ESTIMATION</span>
+                            <span class="badge-precision badge-precision-neutral font-monospace">SOLVER</span>
+                        </div>
+                        <p class="text-sand-muted small mb-2">
+                            Solves Perspective-n-Point (PnP) optimization linking 2D landmark coordinates to 3D anthropometric facial geometry:
+                        </p>
+                        <div class="p-2 rounded font-monospace small text-center my-2 text-amber" style="background: #050608; border: 1px solid var(--border-subtle);">
+                            R, t = cv2.solvePnP(Model3D, Points2D, K, D)
+                        </div>
+                        <p class="text-sand-muted small mb-0" style="font-size: 0.75rem;">
+                            Decomposes rotation matrix into Euler pitch (nodding), yaw (gaze), and roll (tilt). Pitch &lt; -18&deg; indicates forward head drooping.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 rounded h-100" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="font-monospace text-emerald fw-semibold small">4. PERCLOS INDEX</span>
+                            <span class="badge-precision badge-precision-neutral font-monospace">NHTSA</span>
+                        </div>
+                        <p class="text-sand-muted small mb-2">
+                            Measures the percentage of eye closure over a sliding 60-second temporal window, recognized as the industry benchmark for operator fatigue:
+                        </p>
+                        <div class="p-2 rounded font-monospace small text-center my-2 text-emerald" style="background: #050608; border: 1px solid var(--border-subtle);">
+                            PERCLOS = (t_closed / t_interval) * 100%
+                        </div>
+                        <p class="text-sand-muted small mb-0" style="font-size: 0.75rem;">
+                            PERCLOS values exceeding 15% signal degraded alertness; values above 30% correspond to severe impairment.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology Stack Panel -->
+        <div class="panel mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="badge-precision badge-precision-amber">03</span>
+                <h4 class="text-white fw-bold mb-0" style="font-size: 1.15rem;">Implementation &amp; Framework Infrastructure</h4>
+            </div>
+            <div class="table-responsive">
+                <table class="table-precision">
+                    <tbody>
+                        <tr>
+                            <td class="font-monospace text-amber fw-semibold" style="width: 25%;">User Interface</td>
+                            <td class="text-sand">Semantic HTML5, CSS3 Tokens, Vanilla JavaScript ES6+, Bootstrap 5 Grid, Chart.js</td>
+                        </tr>
+                        <tr>
+                            <td class="font-monospace text-amber fw-semibold">Backend Engine</td>
+                            <td class="text-sand">Python 3.10+, Flask, Multi-threaded MJPEG Response Streaming, REST Telemetry APIs</td>
+                        </tr>
+                        <tr>
+                            <td class="font-monospace text-amber fw-semibold">AI &amp; Computer Vision</td>
+                            <td class="text-sand">OpenCV (cv2), Google MediaPipe Face Landmarker (478 Dense Landmarks), NumPy Vectorization</td>
+                        </tr>
+                        <tr>
+                            <td class="font-monospace text-amber fw-semibold">Relational Database</td>
+                            <td class="text-sand">MySQL 8.0 (XAMPP / phpMyAdmin) with PyMySQL connection pooling &amp; automated SQLite fallback</td>
+                        </tr>
+                        <tr>
+                            <td class="font-monospace text-amber fw-semibold">Auditory Subsystem</td>
+                            <td class="text-sand">Windows winsound background thread, Synthesized wave audio, HTML5 Web Audio API</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Academic Disclaimer Panel -->
+        <div class="p-3 rounded text-center" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-1 text-amber fw-semibold small font-monospace">
+                <i class="bi bi-shield-check"></i> ACADEMIC RESEARCH PROTOTYPE
+            </div>
+            <p class="text-sand-muted small mb-0 mx-auto" style="max-width: 680px; font-size: 0.8125rem;">
+                This software is a behavioral drowsiness detection system engineered for academic evaluation and experimental study. 
+                It is not certified as an automotive safety device or medical diagnostic instrument.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

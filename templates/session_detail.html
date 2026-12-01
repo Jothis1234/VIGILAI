@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Session #{{ session.id }} Telemetry Audit — VIGIL//AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+    <!-- Breadcrumb & Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <div>
+            <div class="mb-1">
+                <a href="{{ url_for('report_bp.reports_list_page') }}" class="font-monospace text-sand-muted text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i> BACK TO LOG REPOSITORY
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <h1 class="h3 text-white fw-bold mb-0" style="letter-spacing: -0.02em;">Session Telemetry Report #{{ session.id }}</h1>
+                <span class="badge-precision badge-precision-amber font-monospace">{{ session.status | upper }}</span>
+            </div>
+            <p class="text-sand-muted small font-monospace mt-1 mb-0">{{ session.session_name }} &bull; Logged on {{ session.start_time }}</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('report_bp.api_export_session', session_id=session.id) }}" class="btn-tactical btn-tactical-amber btn-sm">
+                <i class="bi bi-download me-1"></i> EXPORT CSV TELEMETRY
+            </a>
+            <button class="btn-tactical btn-tactical-danger btn-sm" onclick="deleteAndRedirect({{ session.id }})">
+                <i class="bi bi-trash me-1"></i> PURGE LOG
+            </button>
+        </div>
+    </div>
+
+    <!-- Session Metrics Summary Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100">
+                <span class="metric-label">TOTAL DURATION</span>
+                <div class="metric-value font-monospace text-amber mt-1" style="font-size: 1.75rem;">{{ session.duration_seconds | format_duration }}</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Started: {{ session.start_time }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100" style="border-left: 2px solid var(--signal-crimson);">
+                <span class="metric-label">DROWSINESS INCIDENTS</span>
+                <div class="metric-value font-monospace text-crimson mt-1" style="font-size: 1.75rem;">{{ session.drowsiness_events_count }}</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Threshold breaches
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100">
+                <span class="metric-label">EYE CLOSURES / YAWNS</span>
+                <div class="metric-value font-monospace text-sand mt-1" style="font-size: 1.75rem;">{{ session.eye_closure_events_count }} / {{ session.yawn_events_count }}</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Ocular closures / Oral yawns
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-tile h-100" style="border-left: 2px solid var(--signal-emerald);">
+                <span class="metric-label">AVERAGE FATIGUE SCORE</span>
+                <div class="metric-value font-monospace text-emerald mt-1" style="font-size: 1.75rem;">{{ session.avg_drowsiness_level | round_score }}</div>
+                <div class="text-sand-muted font-monospace small mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.72rem;">
+                    Computed session mean
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Granular Detection Events Log Table -->
+    <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2" style="border-color: var(--border-subtle) !important;">
+            <div>
+                <span class="metric-label mb-0">INCIDENT STREAM</span>
+                <h5 class="text-white fw-bold mb-0" style="font-size: 1.05rem;">Granular Biometric Anomaly Log</h5>
+            </div>
+            <span class="badge-precision badge-precision-neutral font-monospace">{{ events|length }} INCIDENTS LOGGED</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-precision">
+                <thead>
+                    <tr>
+                        <th>TIMESTAMP</th>
+                        <th>EVENT CLASSIFICATION</th>
+                        <th>SEVERITY</th>
+                        <th>EAR</th>
+                        <th>MAR</th>
+                        <th>HEAD PITCH</th>
+                        <th>FATIGUE SCORE</th>
+                        <th>DIAGNOSTIC TELEMETRY</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if events and events|length > 0 %}
+                        {% for ev in events %}
+                        <tr>
+                            <td class="font-monospace text-sand-muted small">{{ ev.timestamp }}</td>
+                            <td>
+                                {% if ev.event_type == 'prolonged_eye_closure' %}
+                                    <span class="text-amber fw-semibold font-monospace"><i class="bi bi-eye-slash me-1"></i> Eye Closure</span>
+                                {% elif ev.event_type == 'yawn_detected' %}
+                                    <span class="text-sand fw-semibold font-monospace"><i class="bi bi-emoji-smile me-1"></i> Oral Yawn</span>
+                                {% elif ev.event_type == 'head_drop' %}
+                                    <span class="text-amber fw-semibold font-monospace"><i class="bi bi-arrow-down-circle me-1"></i> Head Droop</span>
+                                {% else %}
+                                    <span class="text-white fw-semibold font-monospace">{{ ev.event_type }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if ev.severity == 'CRITICAL' %}
+                                    <span class="badge-precision badge-precision-crimson font-monospace">CRITICAL</span>
+                                {% elif ev.severity == 'HIGH' %}
+                                    <span class="badge-precision badge-precision-crimson font-monospace">HIGH</span>
+                                {% elif ev.severity == 'MEDIUM' %}
+                                    <span class="badge-precision badge-precision-amber font-monospace">MEDIUM</span>
+                                {% else %}
+                                    <span class="badge-precision badge-precision-neutral font-monospace">LOW</span>
+                                {% endif %}
+                            </td>
+                            <td class="font-monospace text-sand">{{ ev.ear_value or '--' }}</td>
+                            <td class="font-monospace text-sand">{{ ev.mar_value or '--' }}</td>
+                            <td class="font-monospace text-sand">{{ ev.head_pitch or '0' }}&deg;</td>
+                            <td class="font-monospace text-crimson fw-semibold">{{ ev.drowsiness_score | round_score }}</td>
+                            <td class="text-sand-muted small font-monospace">{{ ev.details or 'Standard trigger threshold' }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-sand-muted font-monospace">
+                                <i class="bi bi-check2-circle text-emerald fs-2 d-block mb-2"></i>
+                                Clean session. No critical drowsiness thresholds or biometric anomalies breached.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+async function deleteAndRedirect(sessionId) {
+    if (!confirm(`Are you sure you want to permanently purge Session #${sessionId}?`)) return;
+    try {
+        const res = await fetch(`/api/reports/${sessionId}/delete`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+            window.location.href = "{{ url_for('report_bp.reports_list_page') }}";
+        } else {
+            alert('Delete failed: ' + data.message);
+        }
+    } catch(e) {
+        alert('Network communication failure.');
+    }
+}
+</script>
+{% endblock %}

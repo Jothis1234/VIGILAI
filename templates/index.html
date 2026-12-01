@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}VigilAI &bull; Autonomous Biometric Vigilance Platform{% endblock %}
+
+{% block content %}
+<!-- Editorial Hero Section -->
+<section class="hero-editorial">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-7">
+                <div class="hero-kicker">
+                    <span class="status-dot active"></span>
+                    <span>AI-Based Sleep and Drowsiness Detection System</span>
+                </div>
+                <h1 class="hero-headline">
+                    Precision Facial Telemetry for Fatigue &amp; Drowsiness Prevention
+                </h1>
+                <p class="hero-lead">
+                    An autonomous computer vision system analyzing eyelid closure duration (EAR), 
+                    blink frequency, sustained yawning (MAR), and 3D head-nodding trajectories in real time 
+                    through ordinary webcam hardware.
+                </p>
+                <div class="d-flex gap-3 flex-wrap align-items-center">
+                    <a href="{{ url_for('monitoring_bp.monitoring_page') }}" class="btn-tactical">
+                        <i class="bi bi-camera-video-fill"></i> Launch Live Monitor
+                    </a>
+                    <a href="{{ url_for('main_bp.dashboard') }}" class="btn-tactical-outline">
+                        <i class="bi bi-bar-chart-line"></i> Analytics Dashboard
+                    </a>
+                </div>
+
+                <!-- Technical Specification Strip -->
+                <div class="d-flex gap-4 mt-5 pt-4 border-top border-secondary border-opacity-10 flex-wrap">
+                    <div>
+                        <div class="text-mono fw-bold text-primary fs-5">478 Points</div>
+                        <div class="text-dim small">MediaPipe Mesh</div>
+                    </div>
+                    <div>
+                        <div class="text-mono fw-bold text-amber fs-5">&lt; 35ms</div>
+                        <div class="text-dim small">Inference Latency</div>
+                    </div>
+                    <div>
+                        <div class="text-mono fw-bold text-emerald fs-5">Multi-Vector</div>
+                        <div class="text-dim small">EAR + MAR + PnP</div>
+                    </div>
+                    <div>
+                        <div class="text-mono fw-bold text-sand fs-5">Relational</div>
+                        <div class="text-dim small">MySQL / SQLite Engine</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viewport Blueprint Mockup Panel -->
+            <div class="col-lg-5">
+                <div class="panel panel-sunken">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-mono small text-secondary">
+                            <span class="status-dot online me-1"></span> OPTICAL VIEWPORT // SIMULATION
+                        </span>
+                        <span class="badge-precision badge-neutral">30 FPS NOMINAL</span>
+                    </div>
+
+                    <div class="optical-viewport" style="aspect-ratio: 16/10;">
+                        <div class="viewport-frame-corner frame-tl"></div>
+                        <div class="viewport-frame-corner frame-tr"></div>
+                        <div class="viewport-frame-corner frame-bl"></div>
+                        <div class="viewport-frame-corner frame-br"></div>
+
+                        <div class="text-center p-4">
+                            <div class="mb-2">
+                                <i class="bi bi-person-bounding-box text-secondary" style="font-size: 3.8rem;"></i>
+                            </div>
+                            <div class="text-mono small text-primary fw-bold">LANDMARK TRACKING NOMINAL</div>
+                            <div class="text-dim small mt-1">478 Spatial Coordinates Locked</div>
+                        </div>
+
+                        <div class="viewport-hud-ribbon">
+                            <span>EAR: 0.32 [OPEN]</span>
+                            <span>MAR: 0.18</span>
+                            <span>PITCH: -3&deg;</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mt-3 text-mono" style="font-size: 0.76rem;">
+                        <div class="col-6">
+                            <div class="p-2 border border-secondary border-opacity-10 rounded-1 bg-surface">
+                                <span class="text-dim d-block">EYE ASPECT RATIO</span>
+                                <span class="text-primary font-monospace fw-bold">EAR &ge; 0.23 [AWAKE]</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 border border-secondary border-opacity-10 rounded-1 bg-surface">
+                                <span class="text-dim d-block">ORAL EXPANSION</span>
+                                <span class="text-primary font-monospace fw-bold">MAR &lt; 0.60 [NORMAL]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- System Blueprint: 4-Stage Architectural Pipeline -->
+<section class="py-5" style="border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline); background: var(--bg-surface-sunken);">
+    <div class="container py-4">
+        <div class="row mb-5 align-items-end">
+            <div class="col-lg-6">
+                <div class="text-mono small text-amber text-uppercase mb-1">Architecture Overview</div>
+                <h2 class="fw-bold text-primary mb-0">Four-Stage Behavioral Pipeline</h2>
+            </div>
+            <div class="col-lg-6 mt-3 mt-lg-0 text-lg-end">
+                <span class="text-secondary small">From raw optical video ingestion to durable telemetry persistence</span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="spec-grid-item h-100">
+                    <div class="spec-number">[STAGE 01]</div>
+                    <div class="spec-title">Optical Frame Capture</div>
+                    <p class="text-secondary small mb-0">
+                        Zero-lag frame ingestion through native OpenCV DirectShow hardware capture or HTML5 canvas stream running at 30 FPS.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="spec-grid-item h-100">
+                    <div class="spec-number">[STAGE 02]</div>
+                    <div class="spec-title">Mesh Landmarking</div>
+                    <p class="text-secondary small mb-0">
+                        Google MediaPipe Face Landmarker localizes 478 3D spatial points with CPU XNNPACK delegate acceleration (<35ms latency).
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="spec-grid-item h-100">
+                    <div class="spec-number">[STAGE 03]</div>
+                    <div class="spec-title">Geometric Computing</div>
+                    <p class="text-secondary small mb-0">
+                        Calculates Soukupov&aacute; EAR, inner oral MAR, Perspective-n-Point Euler pitch, and rolling 60-second PERCLOS metrics.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="spec-grid-item h-100">
+                    <div class="spec-number">[STAGE 04]</div>
+                    <div class="spec-title">Dispatch &amp; Logging</div>
+                    <p class="text-secondary small mb-0">
+                        Synthesizes 0–100% composite score. Triggers 10s audio warning siren and saves session analytics to MySQL relational tables.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Engineering Capabilities Grid -->
+<section class="py-5">
+    <div class="container py-4">
+        <div class="row mb-5 align-items-end">
+            <div class="col-lg-6">
+                <div class="text-mono small text-amber text-uppercase mb-1">Capabilities</div>
+                <h2 class="fw-bold text-primary mb-0">Engineered to Prevent False Positives</h2>
+            </div>
+            <div class="col-lg-6 mt-3 mt-lg-0 text-lg-end">
+                <span class="text-secondary small">Temporal smoothing and multi-indicator verification differentiate natural blinks from micro-sleep</span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-mono small text-dim">METRIC // 01</span>
+                        <i class="bi bi-eye text-amber fs-5"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">Eye Aspect Ratio (EAR)</h5>
+                    <p class="text-secondary small mb-0">
+                        Calculates vertical-to-horizontal eyelid ratio with exponential moving average smoothing. Rejects involuntary 0.1s blinks and alerts only on sustained closure (>1.0s).
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-mono small text-dim">METRIC // 02</span>
+                        <i class="bi bi-emoji-smile text-sand fs-5"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">Oral Yawning (MAR)</h5>
+                    <p class="text-secondary small mb-0">
+                        Analyzes inner mouth contour geometry. Distinguishes normal speech, laughing, and smiling from prolonged wide-jaw yawning fatigue gestures.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-mono small text-dim">METRIC // 03</span>
+                        <i class="bi bi-arrow-down-circle text-amber fs-5"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">Head Nodding (solvePnP)</h5>
+                    <p class="text-secondary small mb-0">
+                        Levenberg-Marquardt optimization of 3D facial coordinates extracts Pitch, Yaw, and Roll. Pitch angles &lt; -18&deg; flag sudden forward head dropping.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-mono small text-dim">FEATURE // 04</span>
+                        <i class="bi bi-bell text-crimson fs-5"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">10-Second Warning Siren</h5>
+                    <p class="text-secondary small mb-0">
+                        Continuous 10-second warning siren sounds upon sleep detection with real-time countdown display, ensuring the operator is awakened even if eyes briefly flutter open.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-mono small text-dim">FEATURE // 05</span>
+                        <i class="bi bi-eye-slash text-amber fs-5"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">25s Occlusion Timeout</h5>
+                    <p class="text-secondary small mb-0">
+                        Prevents detector bypass: if an operator sits before the camera but eyes are obscured, turned away, or covered for 25 seconds, an alert automatically fires.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-mono small text-dim">FEATURE // 06</span>
+                        <i class="bi bi-database text-emerald fs-5"></i>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">Relational Telemetry Logs</h5>
+                    <p class="text-secondary small mb-0">
+                        Durable session records stored in MySQL with fallback to SQLite. Includes session duration, incident breakdown, average fatigue score, and CSV data export.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Action Callout Panel -->
+<section class="py-5" style="border-top: 1px solid var(--border-hairline);">
+    <div class="container py-3">
+        <div class="panel p-4 p-lg-5" style="background: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            <div class="row align-items-center gy-4">
+                <div class="col-lg-8">
+                    <span class="text-mono small text-amber text-uppercase mb-2 d-block">Operator Vigilance Ready</span>
+                    <h3 class="fw-bold text-primary mb-2">Begin Real-Time Session Monitoring</h3>
+                    <p class="text-secondary mb-0 small">
+                        Ensure your webcam is connected or grant browser camera permission when prompted. 
+                        Live telemetry will stream instantaneously.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('monitoring_bp.monitoring_page') }}" class="btn-tactical me-2">
+                        <i class="bi bi-camera-video-fill"></i> Launch Viewport
+                    </a>
+                    <a href="{{ url_for('main_bp.about') }}" class="btn-tactical-outline">
+                        Technical Specs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Optical Telemetry & Live Vigilance Stream — VIGIL//AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+    <!-- Command Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge-precision badge-precision-amber">STREAM 01 // ACTIVE</span>
+                <span class="text-muted small font-monospace">LATENCY: OPTIMAL (&lt;45ms)</span>
+            </div>
+            <h1 class="h3 text-white fw-bold mb-0" style="letter-spacing: -0.02em;">Live Webcam Monitoring &amp; Biometric Telemetry</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <!-- Mute Toggle Button -->
+            <button class="btn-tactical btn-tactical-outline btn-sm" id="btnToggleMute" title="Toggle Siren Audio">
+                <i class="bi bi-volume-up-fill text-amber" id="muteIcon"></i>
+                <span id="muteBtnText" class="font-monospace small">AUDIO: ACTIVE</span>
+            </button>
+            <!-- Test Siren Button -->
+            <button class="btn-tactical btn-tactical-outline btn-sm" id="btnTestAlarm" title="Run Siren Test Tone">
+                <i class="bi bi-bell text-muted"></i>
+                <span class="font-monospace small">TEST SIREN</span>
+            </button>
+            <!-- Calibration Modal Button -->
+            <button class="btn-tactical btn-tactical-outline btn-sm" data-bs-toggle="modal" data-bs-target="#thresholdsModal" title="Configure Sensitivity Thresholds">
+                <i class="bi bi-sliders2 text-amber"></i>
+                <span class="font-monospace small">CALIBRATION</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Authority Alert Bar (Dispatched when sleep/drowsy is detected) -->
+    <div class="authority-alert-bar d-none" id="alertBanner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; border-radius: 4px; background: rgba(225, 29, 72, 0.2); border: 1px solid var(--signal-crimson);">
+                <i class="bi bi-exclamation-octagon-fill text-crimson fs-5"></i>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-white fw-bold font-monospace" id="alertBannerTitle" style="letter-spacing: 0.05em;">DROWSINESS / SLEEP DETECTED</span>
+                    <span class="badge-precision badge-precision-crimson" id="bannerCountdownBadge">10s Siren Active</span>
+                </div>
+                <div class="text-sand-muted small" id="alertBannerReason" style="font-size: 0.8125rem;">
+                    Acoustic alert dispatched. Operator attention required immediately.
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn-tactical btn-tactical-outline btn-sm" id="btnDismissAlert" style="border-color: var(--signal-crimson); color: #fecdd3;">
+            ACKNOWLEDGE &amp; SILENCE
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Main Video Stream & Session Control -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="panel">
+                <!-- Viewport Control Bar -->
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2" style="border-color: var(--border-subtle) !important;">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="pulse-indicator active" id="cameraStatusDot"></span>
+                        <span class="font-monospace text-sand small fw-semibold" id="cameraStatusLabel">DIRECT OPENCV STREAM</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- Source Switcher -->
+                        <div class="d-inline-flex p-1 rounded" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                            <input type="radio" class="btn-check" name="camMode" id="modeDirect" autocomplete="off" checked>
+                            <label class="btn btn-sm py-0 px-2 font-monospace text-sand" for="modeDirect" style="font-size: 0.75rem; border-radius: 2px;">Direct Engine</label>
+
+                            <input type="radio" class="btn-check" name="camMode" id="modeBrowser" autocomplete="off">
+                            <label class="btn btn-sm py-0 px-2 font-monospace text-sand-muted" for="modeBrowser" style="font-size: 0.75rem; border-radius: 2px;">HTML5 Client</label>
+                        </div>
+                        <span class="badge-precision badge-precision-neutral font-monospace" id="fpsBadge">FPS: 0.0</span>
+                    </div>
+                </div>
+
+                <!-- Video Viewport -->
+                <div class="optical-viewport" style="background: #050608;">
+                    <div class="corner-reticle corner-tl"></div>
+                    <div class="corner-reticle corner-tr"></div>
+                    <div class="corner-reticle corner-bl"></div>
+                    <div class="corner-reticle corner-br"></div>
+
+                    <!-- Direct MJPEG Feed Stream -->
+                    <img src="{{ url_for('monitoring_bp.video_feed') }}" id="directVideoFeed" class="w-100 h-100" style="object-fit: contain; display: block;" alt="Live AI Optical Stream">
+
+                    <!-- Browser WebCam Fallback -->
+                    <video id="webcamElement" autoplay playsinline muted style="display: none;"></video>
+                    <canvas id="browserCanvas" class="w-100 h-100" style="object-fit: contain; display: none;"></canvas>
+
+                    <!-- Idle / Stopped Overlay -->
+                    <div id="videoIdleOverlay" class="position-absolute top-0 start-0 w-100 h-100 d-none flex-column align-items-center justify-content-center p-4" style="background: rgba(12, 13, 17, 0.94); z-index: 5;">
+                        <div class="mb-3 p-3 rounded-circle" style="background: var(--surface-card); border: 1px solid var(--border-subtle);">
+                            <i class="bi bi-camera-video-off text-sand-muted fs-2"></i>
+                        </div>
+                        <h4 class="text-white fw-semibold mb-1">Telemetry Stream Suspended</h4>
+                        <p class="text-sand-muted small text-center mb-3" style="max-width: 420px;">
+                            Facial landmark extraction and vigilance classification are paused. Initiate monitoring to resume recording session metrics.
+                        </p>
+                        <button class="btn-tactical btn-tactical-amber" id="btnOverlayStart">
+                            <i class="bi bi-play-fill me-1"></i> RESUME ACQUISITION
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Viewport Footer & Controls -->
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top flex-wrap gap-3" style="border-color: var(--border-subtle) !important;">
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn-tactical btn-tactical-amber" id="btnStartMonitoring">
+                            <i class="bi bi-play-fill fs-6 me-1"></i> START MONITORING
+                        </button>
+                        <button class="btn-tactical btn-tactical-danger" id="btnStopMonitoring" disabled>
+                            <i class="bi bi-stop-fill fs-6 me-1"></i> STOP &amp; SAVE
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center gap-4">
+                        <div>
+                            <div class="metric-label mb-0" style="font-size: 0.65rem;">SESSION DURATION</div>
+                            <div class="metric-value font-monospace text-amber" id="sessionTimer" style="font-size: 1.25rem;">00:00:00</div>
+                        </div>
+                        <div class="ps-3 border-start" style="border-color: var(--border-subtle) !important;">
+                            <div class="metric-label mb-0" style="font-size: 0.65rem;">LOG ID</div>
+                            <div class="metric-value font-monospace text-sand" id="sessionIdDisplay" style="font-size: 1.1rem;">#--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Telemetry & Biomarker Readings -->
+        <div class="col-xl-4 col-lg-5">
+            <!-- Primary Vigilance Classification Panel -->
+            <div class="panel mb-3" style="border-left: 2px solid var(--signal-amber);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="metric-label">CLASSIFICATION STATE</div>
+                        <h2 class="h4 text-white fw-bold mb-0 font-monospace" id="drowsinessStatusText">Awake</h2>
+                    </div>
+                    <span class="badge-precision badge-precision-emerald" id="drowsinessBadge">NOMINAL</span>
+                </div>
+
+                <div class="mt-3 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+                    <div class="d-flex justify-content-between small mb-1 font-monospace">
+                        <span class="text-sand-muted" style="font-size: 0.75rem;">FATIGUE INDEX</span>
+                        <span class="text-white fw-semibold" id="drowsinessScoreVal">0.0%</span>
+                    </div>
+                    <div class="segmented-meter">
+                        <div class="segmented-fill" id="drowsinessGauge" style="width: 0%; background: var(--signal-emerald);"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-sand-muted font-monospace mt-1" style="font-size: 0.65rem;">
+                        <span>0% ALERT</span>
+                        <span>35% WARNING</span>
+                        <span>70% DROWSY</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Granular Biomarker Tiles (2x2 Grid) -->
+            <div class="row g-2 mb-3">
+                <!-- Eye State & EAR -->
+                <div class="col-6">
+                    <div class="metric-tile h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="metric-label mb-0">OCULAR STATE</span>
+                            <i class="bi bi-eye text-sand-muted" style="font-size: 0.875rem;"></i>
+                        </div>
+                        <div class="metric-value text-amber font-monospace" id="eyeStatusVal" style="font-size: 1.35rem;">Open</div>
+                        <div class="mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted" style="font-size: 0.72rem;">
+                                <span>EAR:</span>
+                                <span class="text-white" id="earVal">0.30</span>
+                            </div>
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted mt-1" style="font-size: 0.72rem;">
+                                <span>CLOSED:</span>
+                                <span class="text-sand" id="closedDurationVal">0.0s</span>
+                            </div>
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted mt-1" style="font-size: 0.70rem;">
+                                <span>VISIBLE:</span>
+                                <span id="eyesDetectedVal" class="text-emerald">Yes (0s)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Yawning / MAR -->
+                <div class="col-6">
+                    <div class="metric-tile h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="metric-label mb-0">ORAL DYNAMICS</span>
+                            <i class="bi bi-emoji-smile text-sand-muted" style="font-size: 0.875rem;"></i>
+                        </div>
+                        <div class="metric-value text-sand font-monospace" id="yawnStatusVal" style="font-size: 1.35rem;">None</div>
+                        <div class="mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted" style="font-size: 0.72rem;">
+                                <span>MAR:</span>
+                                <span class="text-white" id="marVal">0.20</span>
+                            </div>
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted mt-1" style="font-size: 0.72rem;">
+                                <span>YAWN COUNT:</span>
+                                <span class="text-sand" id="yawnCountVal">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted mt-1" style="font-size: 0.70rem;">
+                                <span>STATUS:</span>
+                                <span class="text-sand-muted">Nominal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Head Pose / Nodding -->
+                <div class="col-6">
+                    <div class="metric-tile h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="metric-label mb-0">HEAD ATTITUDE</span>
+                            <i class="bi bi-compass text-sand-muted" style="font-size: 0.875rem;"></i>
+                        </div>
+                        <div class="metric-value text-sand font-monospace" id="headPostureVal" style="font-size: 1.35rem;">Upright</div>
+                        <div class="mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted" style="font-size: 0.72rem;">
+                                <span>PITCH:</span>
+                                <span class="text-white" id="headPitchVal">0.0&deg;</span>
+                            </div>
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted mt-1" style="font-size: 0.72rem;">
+                                <span>ROLL:</span>
+                                <span class="text-sand" id="headRollVal">0.0&deg;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blinking & BPM -->
+                <div class="col-6">
+                    <div class="metric-tile h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="metric-label mb-0">BLINK CADENCE</span>
+                            <i class="bi bi-activity text-sand-muted" style="font-size: 0.875rem;"></i>
+                        </div>
+                        <div class="d-flex align-items-baseline gap-1">
+                            <span class="metric-value text-emerald font-monospace" id="blinkRateVal" style="font-size: 1.35rem;">0</span>
+                            <span class="text-sand-muted font-monospace" style="font-size: 0.72rem;">BPM</span>
+                        </div>
+                        <div class="mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted" style="font-size: 0.72rem;">
+                                <span>TOTAL BLINKS:</span>
+                                <span class="text-white" id="totalBlinksVal">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between font-monospace text-sand-muted mt-1" style="font-size: 0.72rem;">
+                                <span>PERCLOS:</span>
+                                <span class="text-sand" id="perclosVal">0.0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Aggregate Counts -->
+            <div class="panel p-3">
+                <div class="metric-label mb-2">SESSION EVENT COUNTERS</div>
+                <div class="row text-center g-2">
+                    <div class="col-4">
+                        <div class="p-2 rounded" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                            <div class="metric-value text-crimson font-monospace" id="sessionDrowsyCount" style="font-size: 1.25rem;">0</div>
+                            <div class="text-sand-muted font-monospace" style="font-size: 0.65rem;">DROWSY</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                            <div class="metric-value text-amber font-monospace" id="sessionEyeCount" style="font-size: 1.25rem;">0</div>
+                            <div class="text-sand-muted font-monospace" style="font-size: 0.65rem;">CLOSURES</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                            <div class="metric-value text-sand font-monospace" id="sessionYawnCount" style="font-size: 1.25rem;">0</div>
+                            <div class="text-sand-muted font-monospace" style="font-size: 0.65rem;">YAWNS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- High-Priority Center Pop-up Modal: STOP SIREN -->
+<div class="modal fade" id="sirenAlertModal" tabindex="-1" aria-labelledby="sirenAlertModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+        <div class="modal-content" style="background: #0f1117; border: 2px solid var(--signal-crimson); box-shadow: 0 0 60px rgba(225, 29, 72, 0.55); border-radius: 12px; overflow: hidden;">
+            <div class="modal-body text-center p-4 p-md-5">
+                <!-- Flashing Warning Siren Badge -->
+                <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 86px; height: 86px; border-radius: 50%; background: rgba(225, 29, 72, 0.18); border: 2px solid var(--signal-crimson); box-shadow: 0 0 25px rgba(225, 29, 72, 0.5);">
+                    <i class="bi bi-bell-fill text-crimson" style="font-size: 2.8rem;"></i>
+                </div>
+                
+                <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                    <span class="badge-precision badge-precision-crimson font-monospace">VIGILANCE ALARM ACTIVE</span>
+                </div>
+                
+                <h3 class="h4 text-white fw-bold mb-2 font-monospace" style="letter-spacing: -0.01em;">
+                    DROWSINESS / SLEEP DETECTED!
+                </h3>
+                
+                <p class="text-sand-muted small mb-4 font-monospace" id="modalSirenReasonText" style="line-height: 1.5;">
+                    The warning siren is sounding in the background. Operator attention required immediately!
+                </p>
+
+                <!-- Center STOP SIREN Action Button -->
+                <button type="button" class="btn-tactical btn-tactical-amber w-100 py-3 d-flex align-items-center justify-content-center gap-2 fw-bold" id="btnStopSirenModal" style="background: var(--signal-crimson); border-color: var(--signal-crimson); color: #ffffff; font-size: 1.15rem; letter-spacing: 0.06em; box-shadow: 0 6px 25px rgba(225, 29, 72, 0.5);">
+                    <i class="bi bi-volume-mute-fill fs-4"></i>
+                    <span>STOP SIREN</span>
+                </button>
+                
+                <div class="text-sand-muted small mt-3 font-monospace" style="font-size: 0.75rem;">
+                    Clicking STOP SIREN silences the alarm and returns directly to live monitoring.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Threshold Calibration Modal -->
+<div class="modal fade" id="thresholdsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: var(--surface-card); border: 1px solid var(--border-subtle); color: var(--text-sand);">
+            <div class="modal-header" style="border-bottom: 1px solid var(--border-subtle);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge-precision badge-precision-amber">CALIBRATION</span>
+                    <h5 class="modal-title text-white fw-bold mb-0" style="font-size: 1rem;">Sensitivity &amp; Alarm Parameters</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="thresholdForm">
+                    <div class="mb-3">
+                        <label class="d-flex justify-content-between small mb-1 font-monospace">
+                            <span class="text-sand-muted">Eye Aspect Ratio (EAR) Threshold</span>
+                            <span class="text-amber fw-bold" id="lblEarVal">{{ config.EAR_THRESHOLD }}</span>
+                        </label>
+                        <input type="range" class="form-range" id="inputEar" min="0.15" max="0.35" step="0.01" value="{{ config.EAR_THRESHOLD }}">
+                        <div class="text-sand-muted font-monospace" style="font-size: 0.72rem;">Lower values require eyes to be more closed before triggering.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="d-flex justify-content-between small mb-1 font-monospace">
+                            <span class="text-sand-muted">Consecutive Closed Frames</span>
+                            <span class="text-amber fw-bold" id="lblFramesVal">{{ config.CONSECUTIVE_FRAMES_CLOSED }}</span>
+                        </label>
+                        <input type="range" class="form-range" id="inputFrames" min="10" max="60" step="2" value="{{ config.CONSECUTIVE_FRAMES_CLOSED }}">
+                        <div class="text-sand-muted font-monospace" style="font-size: 0.72rem;">Frames (~0.7s to 2s) to differentiate regular blinking from micro-sleep.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="d-flex justify-content-between small mb-1 font-monospace">
+                            <span class="text-sand-muted">Mouth Aspect Ratio (MAR) Threshold</span>
+                            <span class="text-sand fw-bold" id="lblMarVal">{{ config.MAR_YAWN_THRESHOLD }}</span>
+                        </label>
+                        <input type="range" class="form-range" id="inputMar" min="0.40" max="0.80" step="0.02" value="{{ config.MAR_YAWN_THRESHOLD }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="d-flex justify-content-between small mb-1 font-monospace">
+                            <span class="text-sand-muted">Head Pitch Droop Angle</span>
+                            <span class="text-amber fw-bold" id="lblPitchVal">{{ config.HEAD_PITCH_DROOP_THRESHOLD }}&deg;</span>
+                        </label>
+                        <input type="range" class="form-range" id="inputPitch" min="-30" max="-10" step="1" value="{{ config.HEAD_PITCH_DROOP_THRESHOLD }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="d-flex justify-content-between small mb-1 font-monospace">
+                            <span class="text-sand-muted">Warning Siren Duration</span>
+                            <span class="text-crimson fw-bold" id="lblDurationVal">{{ config.SLEEP_ALARM_DURATION }}s</span>
+                        </label>
+                        <input type="range" class="form-range" id="inputDuration" min="5" max="30" step="1" value="{{ config.SLEEP_ALARM_DURATION }}">
+                        <div class="text-sand-muted font-monospace" style="font-size: 0.72rem;">Continuous duration in seconds the acoustic alert rings upon sleep event.</div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="d-flex justify-content-between small mb-1 font-monospace">
+                            <span class="text-sand-muted">Eyes Not Detected Warning Timeout</span>
+                            <span class="text-amber fw-bold" id="lblEyesTimeoutVal">{{ config.EYES_NOT_DETECTED_TIMEOUT }}s</span>
+                        </label>
+                        <input type="range" class="form-range" id="inputEyesTimeout" min="10" max="60" step="5" value="{{ config.EYES_NOT_DETECTED_TIMEOUT }}">
+                        <div class="text-sand-muted font-monospace" style="font-size: 0.72rem;">Triggers when face is present but ocular landmarks remain unobserved.</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--border-subtle);">
+                <button type="button" class="btn-tactical btn-tactical-outline btn-sm" data-bs-dismiss="modal">DISMISS</button>
+                <button type="button" class="btn-tactical btn-tactical-amber btn-sm" id="btnSaveThresholds">SAVE PARAMETERS</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Embedded Audio Siren -->
+<audio id="alertAudio" src="{{ url_for('static', filename='sounds/alert.wav') }}" preload="auto"></audio>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,714 @@
+/* ==========================================================
+   SLEEPAI // VIGILANCE OBSERVABILITY PLATFORM
+   Design System: Tactical Aero-Precision & Warm Obsidian
+   Designed with human visual hierarchy, intentionality & restraint.
+   ========================================================== */
+
+:root {
+  /* Canvas & Surfaces */
+  --bg-canvas: #0c0d11;
+  --bg-surface: #14161c;
+  --bg-surface-elevated: #1a1d25;
+  --bg-surface-sunken: #08090c;
+  --bg-surface-highlight: #212530;
+
+  /* Borders & Dividers */
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-amber: rgba(229, 139, 41, 0.45);
+  --border-crimson: rgba(225, 29, 72, 0.5);
+
+  /* Typography Colors */
+  --text-primary: #f5f5f3;
+  --text-secondary: #9aa0ad;
+  --text-tertiary: #5d6371;
+  --text-inverse: #0c0d11;
+
+  /* Functional Palette (No Generic Blue/Purple) */
+  --accent-amber: #e58b29;
+  --accent-amber-hover: #f59e0b;
+  --accent-amber-subtle: rgba(229, 139, 41, 0.12);
+  --accent-amber-glow: rgba(229, 139, 41, 0.25);
+
+  --accent-sand: #d6d0c4;
+  --accent-sand-subtle: rgba(214, 208, 196, 0.08);
+
+  --status-emerald: #10b981;
+  --status-emerald-subtle: rgba(16, 185, 129, 0.12);
+  --status-emerald-text: #34d399;
+
+  --status-crimson: #e11d48;
+  --status-crimson-subtle: rgba(225, 29, 72, 0.14);
+  --status-crimson-text: #fb7185;
+
+  --status-warning: #f59e0b;
+  --status-warning-subtle: rgba(245, 158, 11, 0.12);
+
+  /* Typography Stacks */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', SFMono-Regular, Menlo, monospace;
+
+  /* Radius System (Restrained & Human) */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadows (Subtle, Structural) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Base Styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography Scale */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.text-mono {
+  font-family: var(--font-mono);
+}
+
+.text-dim {
+  color: var(--text-tertiary) !important;
+}
+
+.text-amber {
+  color: var(--accent-amber) !important;
+}
+
+.text-sand {
+  color: var(--accent-sand) !important;
+}
+
+.text-emerald {
+  color: var(--status-emerald-text) !important;
+}
+
+.text-crimson {
+  color: var(--status-crimson-text) !important;
+}
+
+/* Navigation Bar */
+.navbar-custom {
+  background: rgba(12, 13, 17, 0.95);
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 0.85rem 1.75rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--text-primary) !important;
+  text-transform: uppercase;
+}
+
+.brand-icon-mark {
+  width: 28px;
+  height: 28px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-amber);
+  font-size: 0.95rem;
+}
+
+.brand-accent-tag {
+  color: var(--accent-amber);
+  font-weight: 800;
+  font-size: 0.72rem;
+  background: var(--accent-amber-subtle);
+  border: 1px solid var(--border-amber);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-xs);
+  letter-spacing: 0.08em;
+  margin-left: 0.4rem;
+}
+
+.nav-link {
+  color: var(--text-secondary) !important;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.45rem 0.85rem !important;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--text-primary) !important;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nav-link.active {
+  color: var(--text-primary) !important;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+/* Architectural Telemetry Status Pills */
+.telemetry-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background-color: var(--text-tertiary);
+}
+
+.status-dot.online {
+  background-color: var(--status-emerald);
+  box-shadow: 0 0 0 2px var(--status-emerald-subtle);
+}
+
+.status-dot.active {
+  background-color: var(--accent-amber);
+  box-shadow: 0 0 0 2px var(--accent-amber-subtle);
+}
+
+.status-dot.warning {
+  background-color: var(--status-warning);
+}
+
+.status-dot.alert {
+  background-color: var(--status-crimson);
+  box-shadow: 0 0 0 3px var(--status-crimson-subtle);
+}
+
+/* Panels & Surfaces (Solid, Grounded, Tactile) */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  position: relative;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.panel:hover {
+  border-color: var(--border-subtle);
+}
+
+.panel-sunken {
+  background: var(--bg-surface-sunken);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.panel-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  font-family: var(--font-display);
+}
+
+/* Tactical Buttons */
+.btn-tactical {
+  background: var(--accent-amber);
+  color: var(--text-inverse);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-tactical:hover {
+  background: var(--accent-amber-hover);
+  color: var(--text-inverse);
+  transform: translateY(-1px);
+}
+
+.btn-tactical:active {
+  transform: translateY(1px);
+}
+
+.btn-tactical-outline {
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.88rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-tactical-outline:hover {
+  background: var(--bg-surface-highlight);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.btn-tactical-danger {
+  background: var(--status-crimson-subtle);
+  color: var(--status-crimson-text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.88rem;
+  border: 1px solid var(--border-crimson);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-tactical-danger:hover {
+  background: var(--status-crimson);
+  color: #fff;
+}
+
+.btn-tactical-danger:disabled,
+.btn-tactical:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Video Optical Viewport (Laboratory Instrument Style) */
+.optical-viewport {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: #000;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.optical-viewport .video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Precise Viewport Corner Framing */
+.viewport-frame-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--accent-sand);
+  opacity: 0.75;
+}
+
+.frame-tl { top: 8px; left: 8px; border-top: 1.5px solid var(--accent-sand); border-left: 1.5px solid var(--accent-sand); }
+.frame-tr { top: 8px; right: 8px; border-top: 1.5px solid var(--accent-sand); border-right: 1.5px solid var(--accent-sand); }
+.frame-bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid var(--accent-sand); border-left: 1.5px solid var(--accent-sand); }
+.frame-br { bottom: 8px; right: 8px; border-bottom: 1.5px solid var(--accent-sand); border-right: 1.5px solid var(--accent-sand); }
+
+/* Viewport HUD Ribbon */
+.viewport-hud-ribbon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.4rem 0.85rem;
+  background: rgba(12, 13, 17, 0.88);
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  z-index: 10;
+}
+
+/* Metric Display Grid & Tiles */
+.metric-tile {
+  background: var(--bg-surface-sunken);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1.1rem;
+  transition: border-color 0.15s ease;
+}
+
+.metric-tile:hover {
+  border-color: var(--border-subtle);
+}
+
+.metric-tile-label {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  margin-bottom: 0.35rem;
+}
+
+.metric-tile-value {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.metric-tile-sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: 0.45rem;
+  font-family: var(--font-body);
+}
+
+/* Segmented Linear Gauge Bar */
+.segmented-meter {
+  height: 6px;
+  background: var(--bg-surface-elevated);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  position: relative;
+  margin: 0.65rem 0 0.35rem 0;
+}
+
+.segmented-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--status-emerald);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease;
+}
+
+/* Authority Alert Banner (When Alarm Sounds) */
+.authority-alert-bar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-crimson);
+  border-left: 4px solid var(--status-crimson);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 20px rgba(225, 29, 72, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.authority-alert-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.authority-alert-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--status-crimson);
+  color: #fff;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-xs);
+  letter-spacing: 0.04em;
+}
+
+/* Precision Tables */
+.table-precision {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.table-precision th {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  font-weight: 600;
+  text-align: left;
+}
+
+.table-precision td {
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.table-precision tbody tr {
+  transition: background-color 0.1s ease;
+}
+
+.table-precision tbody tr:hover {
+  background-color: var(--bg-surface-elevated);
+}
+
+/* Precision Badges */
+.badge-precision {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge-precision.badge-emerald {
+  background: var(--status-emerald-subtle);
+  color: var(--status-emerald-text);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-precision.badge-amber {
+  background: var(--accent-amber-subtle);
+  color: var(--accent-amber);
+  border: 1px solid var(--border-amber);
+}
+
+.badge-precision.badge-crimson {
+  background: var(--status-crimson-subtle);
+  color: var(--status-crimson-text);
+  border: 1px solid var(--border-crimson);
+}
+
+.badge-precision.badge-neutral {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+/* Form Inputs & Sliders */
+.form-precision-input {
+  background: var(--bg-surface-sunken);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  padding: 0.55rem 0.85rem;
+  transition: border-color 0.15s ease;
+}
+
+.form-precision-input:focus {
+  background: var(--bg-surface-sunken);
+  border-color: var(--accent-amber);
+  color: var(--text-primary);
+  box-shadow: none;
+  outline: none;
+}
+
+.form-precision-range {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--bg-surface-elevated);
+  border-radius: var(--radius-xs);
+  outline: none;
+}
+
+.form-precision-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+  cursor: pointer;
+  border: 2px solid var(--bg-surface);
+  transition: transform 0.1s ease;
+}
+
+.form-precision-range::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+/* Modal Styling */
+.modal-content.tactical-modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+
+.modal-content.tactical-modal .modal-header {
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 1.25rem 1.5rem;
+}
+
+.modal-content.tactical-modal .modal-footer {
+  border-top: 1px solid var(--border-hairline);
+  padding: 1rem 1.5rem;
+}
+
+/* Editorial Hero (Landing Page) */
+.hero-editorial {
+  padding: 5rem 0 4rem;
+  position: relative;
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+  margin-bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-headline {
+  font-size: 3.4rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: 1.35rem;
+  max-width: 820px;
+}
+
+.hero-lead {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 660px;
+  margin-bottom: 2.25rem;
+}
+
+/* Feature Spec Block */
+.spec-grid-item {
+  border-left: 2px solid var(--border-hairline);
+  padding-left: 1.25rem;
+  transition: border-color 0.2s ease;
+}
+
+.spec-grid-item:hover {
+  border-color: var(--accent-amber);
+}
+
+.spec-number {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-amber);
+  margin-bottom: 0.35rem;
+}
+
+.spec-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+}
+
+/* Footer */
+footer.footer-precision {
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-surface-sunken);
+  padding: 2.5rem 0;
+  margin-top: auto;
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+
+/* Mobile & Tablet Adjustments */
+@media (max-width: 768px) {
+  .hero-headline {
+    font-size: 2.3rem;
+  }
+  .navbar-custom {
+    padding: 0.75rem 1rem;
+  }
+  .panel {
+    padding: 1rem;
+  }
+}

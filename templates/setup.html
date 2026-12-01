@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Setup Wizard — VIGIL//AI{% endblock %}
+
+{% block content %}
+<div class="container py-5 d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="panel p-4 p-md-5" style="max-width: 680px; width: 100%; border: 1px solid var(--border-subtle); box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+        <!-- Setup Wizard Header -->
+        <div class="text-center mb-4 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+            <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3" style="background: var(--surface-recessed); border: 2px solid var(--signal-amber); width: 68px; height: 68px;">
+                <i class="bi bi-shield-check text-amber fs-2"></i>
+            </div>
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                <span class="badge-precision badge-precision-amber font-monospace">FIRST-TIME SETUP WIZARD</span>
+                <span class="badge-precision badge-precision-neutral font-monospace">V2.4</span>
+            </div>
+            <h2 class="h3 text-white fw-bold mb-1" style="letter-spacing: -0.02em;">VIGIL//AI Initialization</h2>
+            <p class="text-sand-muted small mb-0">Configure your application data storage directory and desktop shortcut preference.</p>
+        </div>
+
+        <form id="setupForm" onsubmit="return false;">
+            <!-- Step 1: Storage Path Selection -->
+            <div class="mb-4">
+                <label class="d-flex justify-content-between align-items-center small font-monospace text-sand mb-2">
+                    <span class="fw-semibold"><i class="bi bi-folder2-open text-amber me-1"></i> APPLICATION STORAGE DIRECTORY</span>
+                    <span class="text-sand-muted" style="font-size: 0.72rem;">SESSIONS &amp; DATABASE</span>
+                </label>
+                <div class="input-group">
+                    <input type="text" class="form-control font-monospace text-sand" id="inputStoragePath" value="{{ default_storage_path }}" placeholder="e.g. C:\SleepAiData" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle); font-size: 0.875rem;">
+                    <button class="btn-tactical btn-tactical-outline" type="button" id="btnBrowseFolder" style="border-left: 0; white-space: nowrap;">
+                        <i class="bi bi-folder-symlink me-1 text-amber"></i> BROWSE...
+                    </button>
+                </div>
+                <div class="text-sand-muted small mt-1 font-monospace" style="font-size: 0.75rem;">
+                    All facial detection event logs, calibration settings, and SQLite records will be stored in this folder.
+                </div>
+            </div>
+
+            <!-- Step 2: Desktop Shortcut Checkbox -->
+            <div class="mb-4 p-3 rounded" style="background: var(--surface-recessed); border: 1px solid var(--border-subtle);">
+                <div class="form-check d-flex align-items-center gap-3">
+                    <input class="form-check-input" type="checkbox" id="checkCreateShortcut" checked style="width: 22px; height: 22px; cursor: pointer; accent-color: var(--signal-amber);">
+                    <label class="form-check-label text-sand cursor-pointer" for="checkCreateShortcut">
+                        <span class="fw-bold text-white d-block" style="font-size: 0.95rem;">
+                            <i class="bi bi-display text-amber me-1"></i> Create Desktop Shortcut
+                        </span>
+                        <span class="text-sand-muted small" style="font-size: 0.8125rem;">
+                            Place a quick-access shortcut with the application icon on your Windows Desktop.
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Action Status Alert (Hidden by default) -->
+            <div class="alert d-none mb-3 py-2 px-3 small font-monospace" id="setupStatusAlert" style="background: rgba(225, 29, 72, 0.15); border: 1px solid var(--signal-crimson); color: #fecdd3;"></div>
+
+            <!-- Step 3: Next / Launch Button -->
+            <div class="pt-2">
+                <button type="button" class="btn-tactical btn-tactical-amber w-100 py-3 d-flex align-items-center justify-content-center gap-2" id="btnLaunchApp" style="font-size: 1rem; letter-spacing: 0.05em;">
+                    <span id="btnLaunchText">NEXT &rarr; LAUNCH APPLICATION</span>
+                    <div class="spinner-border spinner-border-sm text-dark d-none" id="btnLaunchSpinner" role="status"></div>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const btnBrowse = document.getElementById("btnBrowseFolder");
+    const btnLaunch = document.getElementById("btnLaunchApp");
+    const inputPath = document.getElementById("inputStoragePath");
+    const checkShortcut = document.getElementById("checkCreateShortcut");
+    const alertBox = document.getElementById("setupStatusAlert");
+    const btnText = document.getElementById("btnLaunchText");
+    const btnSpinner = document.getElementById("btnLaunchSpinner");
+
+    // Browse Folder Click Handler
+    btnBrowse.addEventListener("click", async function() {
+        btnBrowse.disabled = true;
+        btnBrowse.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> SELECTING...`;
+        try {
+            // Check if pywebview exposed API
+            let chosen = "";
+            if (window.pywebview && window.pywebview.api && window.pywebview.api.browse_directory) {
+                chosen = await window.pywebview.api.browse_directory();
+            } else {
+                const res = await fetch("/api/setup/browse");
+                const data = await res.json();
+                chosen = data.path;
+            }
+            if (chosen && chosen.trim() !== "") {
+                inputPath.value = chosen.trim();
+            }
+        } catch (e) {
+            console.error("Browse folder error:", e);
+        } finally {
+            btnBrowse.disabled = false;
+            btnBrowse.innerHTML = `<i class="bi bi-folder-symlink me-1 text-amber"></i> BROWSE...`;
+        }
+    });
+
+    // Next / Launch Click Handler
+    btnLaunch.addEventListener("click", async function() {
+        const pathVal = inputPath.value.trim();
+        if (!pathVal) {
+            alertBox.textContent = "Please specify a valid storage directory path.";
+            alertBox.classList.remove("d-none");
+            return;
+        }
+
+        alertBox.classList.add("d-none");
+        btnLaunch.disabled = true;
+        btnText.textContent = "INITIALIZING & LAUNCHING...";
+        btnSpinner.classList.remove("d-none");
+
+        try {
+            const res = await fetch("/api/setup/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    storage_path: pathVal,
+                    create_shortcut: checkShortcut.checked
+                })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                btnText.textContent = "SUCCESS! OPENING APP...";
+                setTimeout(() => {
+                    window.location.href = data.redirect || "/";
+                }, 600);
+            } else {
+                throw new Error(data.message || "Setup initialization failed.");
+            }
+        } catch (err) {
+            alertBox.textContent = err.message || "Failed to initialize setup. Please try again.";
+            alertBox.classList.remove("d-none");
+            btnLaunch.disabled = false;
+            btnText.textContent = "NEXT &rarr; LAUNCH APPLICATION";
+            btnSpinner.classList.add("d-none");
+        }
+    });
+});
+</script>
+{% endblock %}

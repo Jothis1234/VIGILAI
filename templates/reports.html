@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Session Archive & Telemetry Records — VIGIL//AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+    <!-- Archive Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge-precision badge-precision-amber font-monospace">LOG REPOSITORY</span>
+                <span class="text-sand-muted small font-monospace">RECORD COUNT: {{ sessions|length }}</span>
+            </div>
+            <h1 class="h3 text-white fw-bold mb-0" style="letter-spacing: -0.02em;">Monitoring Session Reports &amp; Historical Telemetry</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('monitoring_bp.monitoring_page') }}" class="btn-tactical btn-tactical-amber btn-sm">
+                <i class="bi bi-play-circle me-1"></i>
+                <span>NEW MONITORING SESSION</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Table Container Panel -->
+    <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2" style="border-color: var(--border-subtle) !important;">
+            <div class="d-flex align-items-center gap-2">
+                <span class="metric-label mb-0">INDEXED LOG ENTRIES</span>
+                <span class="badge-precision badge-precision-neutral font-monospace">{{ sessions|length }} SESSIONS</span>
+            </div>
+            <div class="input-group input-group-sm w-auto" style="max-width: 300px;">
+                <span class="input-group-text border-end-0" style="background: var(--surface-recessed); border-color: var(--border-subtle); color: var(--text-sand-muted);">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control border-start-0 font-monospace text-sand small" id="searchReportsInput" placeholder="Filter by session ID or date..." style="background: var(--surface-recessed); border-color: var(--border-subtle);">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-precision" id="reportsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>SESSION LABEL</th>
+                        <th>START TIMESTAMP</th>
+                        <th>DURATION</th>
+                        <th>DROWSY EVENTS</th>
+                        <th>CLOSURES</th>
+                        <th>YAWNS</th>
+                        <th>AVG SCORE</th>
+                        <th class="text-end">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if sessions and sessions|length > 0 %}
+                        {% for s in sessions %}
+                        <tr id="session-row-{{ s.id }}">
+                            <td class="font-monospace text-amber fw-semibold">#{{ s.id }}</td>
+                            <td class="fw-semibold text-white">{{ s.session_name }}</td>
+                            <td class="text-sand-muted small font-monospace">{{ s.start_time }}</td>
+                            <td class="font-monospace text-white">{{ s.duration_seconds | format_duration }}</td>
+                            <td>
+                                {% if s.drowsiness_events_count > 0 %}
+                                    <span class="badge-precision badge-precision-crimson font-monospace">
+                                        {{ s.drowsiness_events_count }} INCIDENTS
+                                    </span>
+                                {% else %}
+                                    <span class="badge-precision badge-precision-emerald font-monospace">
+                                        NOMINAL
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-sand-muted font-monospace">{{ s.eye_closure_events_count }}</td>
+                            <td class="text-sand-muted font-monospace">{{ s.yawn_events_count }}</td>
+                            <td class="font-monospace {% if s.avg_drowsiness_level > 50 %}text-crimson fw-bold{% elif s.avg_drowsiness_level > 30 %}text-amber fw-bold{% else %}text-emerald{% endif %}">
+                                {{ s.avg_drowsiness_level | round_score }}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ url_for('report_bp.session_detail_page', session_id=s.id) }}" class="btn-tactical btn-tactical-outline btn-sm py-1 px-2" title="Inspect Granular Telemetry">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('report_bp.api_export_session', session_id=s.id) }}" class="btn-tactical btn-tactical-outline btn-sm py-1 px-2" title="Export CSV Dataset">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    <button class="btn-tactical btn-tactical-danger btn-sm py-1 px-2" onclick="deleteSessionRecord({{ s.id }})" title="Purge Record">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-sand-muted font-monospace">
+                                <i class="bi bi-inbox fs-2 d-block mb-2 text-sand-muted"></i>
+                                <span>No telemetry sessions logged in database yet.</span>
+                                <div class="mt-3">
+                                    <a href="{{ url_for('monitoring_bp.monitoring_page') }}" class="btn-tactical btn-tactical-amber btn-sm">
+                                        INITIALIZE FIRST SESSION
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// Filter sessions client-side
+document.getElementById('searchReportsInput')?.addEventListener('keyup', function(e) {
+    const term = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('#reportsTable tbody tr');
+    rows.forEach(r => {
+        const text = r.textContent.toLowerCase();
+        r.style.display = text.includes(term) ? '' : 'none';
+    });
+});
+
+// Delete session handler
+async function deleteSessionRecord(sessionId) {
+    if (!confirm(`Are you sure you want to permanently purge Session #${sessionId} from the database?`)) {
+        return;
+    }
+    try {
+        const res = await fetch(`/api/reports/${sessionId}/delete`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+            const row = document.getElementById(`session-row-${sessionId}`);
+            if (row) row.remove();
+        } else {
+            alert('Failed to delete session: ' + data.message);
+        }
+    } catch (e) {
+        alert('Network error while communicating with backend.');
+    }
+}
+</script>
+{% endblock %}
