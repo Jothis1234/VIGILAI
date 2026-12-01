@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jothis1234.github.io/VIGILAI/sitemap.xml

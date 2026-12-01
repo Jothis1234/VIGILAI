@@ -2,10 +2,9 @@
 
 **VIGIL//AI** (`SleepAI.exe`) is a standalone native Windows desktop application built with Python, Flask, PyWebView, OpenCV, and Google MediaPipe Face Landmarker to monitor drowsiness and prolonged eye closure for computer workstation users in real time.
 
-## Download Executable (Windows 10/11 64-bit)
+## Website & Download (Windows 10/11 64-bit)
 
-Download the ready-to-run standalone executable (**no Python or browser installation required**) from the Releases section:
-
+- **Official Website:** https://jothis1234.github.io/VIGILAI/
 - **[Download SleepAI.exe (Latest Release)](https://github.com/Jothis1234/VIGILAI/releases/latest)**
 
 > Note: `SleepAI.exe` (~130 MB) is distributed via **GitHub Releases** because it exceeds GitHub's 100 MB single-file Git object limit.
