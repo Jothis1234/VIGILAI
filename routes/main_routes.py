@@ -36,7 +36,7 @@ def api_browse_folder():
 def api_complete_setup():
     """Saves storage path, creates desktop shortcut, and completes setup."""
     data = request.get_json(silent=True) or {}
-    storage_path = data.get("storage_path") or r"C:\SleepAiData"
+    storage_path = data.get("storage_path") or get_saved_storage_path()
     create_shortcut = bool(data.get("create_shortcut", True))
 
     config_result = complete_setup(storage_path, create_shortcut=create_shortcut)

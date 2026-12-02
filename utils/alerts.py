@@ -5,11 +5,13 @@ Handles high-decibel compressed multi-tone audio alarms across redundant OS audi
 top-most desktop popups so the alarm pierces loud TV/room noise and works even when minimized.
 """
 import os
+import sys
 import math
 import struct
 import wave
 import time
 import threading
+import subprocess
 import numpy as np
 from pathlib import Path
 from config import Config
@@ -59,6 +61,7 @@ class AlertManager:
         self._stop_event = threading.Event()
         self.snooze_until = 0.0
         self.dialog_active = False
+        self._mac_dialog_proc = None
         self._pcm_float32 = None
         self._sample_rate = 44100
 
@@ -173,13 +176,27 @@ class AlertManager:
                 threading.Thread(target=self._sustained_alarm_worker, daemon=True).start()
 
     def _focus_main_app_window(self):
-        """Restores and brings the main VIGIL//AI window to the foreground cleanly."""
+        """Restores and brings the main VIGIL AI window to the foreground cleanly."""
         if callable(self.on_restore_window):
             try:
                 self.on_restore_window()
                 return
             except Exception as e:
                 print(f"[AlertManager] Restore callback warning: {e}")
+
+        if sys.platform == "darwin":
+            try:
+                subprocess.run(
+                    ["osascript", "-e", 'tell application "System Events" to set frontmost of process "VIGILAI" to true'],
+                    check=False,
+                    capture_output=True,
+                )
+            except Exception:
+                pass
+            return
+
+        if sys.platform != "win32":
+            return
 
         try:
             import ctypes
@@ -231,6 +248,27 @@ class AlertManager:
             return
         self.dialog_active = True
         try:
+            if sys.platform == "darwin":
+                mac_script = (
+                    'display alert "VIGIL AI - EMERGENCY SLEEP ALERT" '
+                    'message "DROWSINESS / SLEEP DETECTED! Click STOP SIREN to silence the alarm and return to Monitoring." '
+                    'buttons {"STOP SIREN"} default button "STOP SIREN" as critical'
+                )
+                self._mac_dialog_proc = subprocess.Popen(["osascript", "-e", mac_script])
+                self._mac_dialog_proc.wait()
+                self._mac_dialog_proc = None
+                self.clear_alert(force=True)
+                if callable(self.on_acknowledge):
+                    try:
+                        self.on_acknowledge()
+                    except Exception:
+                        pass
+                self._focus_main_app_window()
+                return
+
+            if sys.platform != "win32":
+                return
+
             import ctypes
             user32 = ctypes.windll.user32
 
@@ -265,6 +303,8 @@ class AlertManager:
 
     def _boost_process_wave_volume(self):
         """Ensures Windows per-process waveOut volume is maximized (100%)."""
+        if sys.platform != "win32":
+            return
         try:
             import ctypes
             ctypes.windll.winmm.waveOutSetVolume(0, 0xFFFFFFFF)
@@ -323,8 +363,23 @@ class AlertManager:
                     pass
 
     def _play_with_mci(self):
-        """Plays WAV at max MCI volume (1000) on independent mpegvideo device channel."""
+        """Plays WAV at max MCI volume (1000) on independent mpegvideo device channel (Windows) or afplay (macOS)."""
         if not self.sound_file.exists():
+            return False
+        if sys.platform == "darwin":
+            try:
+                while time.time() < self.alarm_end_time and self.is_active and not self.muted and not self._stop_event.is_set():
+                    proc = subprocess.Popen(["afplay", str(self.sound_file)])
+                    while proc.poll() is None:
+                        if time.time() >= self.alarm_end_time or not self.is_active or self.muted or self._stop_event.is_set():
+                            proc.terminate()
+                            break
+                        time.sleep(0.1)
+                return True
+            except Exception as e:
+                print(f"[AlertManager] macOS afplay fallback warning ({e})")
+                return False
+        if sys.platform != "win32":
             return False
         try:
             import ctypes
@@ -398,14 +453,21 @@ class AlertManager:
                 pass
 
             if force:
-                try:
-                    import ctypes
-                    user32 = ctypes.windll.user32
-                    hwnd = user32.FindWindowW(None, "VIGIL//AI - EMERGENCY SLEEP ALERT")
-                    if hwnd:
-                        user32.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
-                except Exception:
-                    pass
+                if self._mac_dialog_proc is not None:
+                    try:
+                        self._mac_dialog_proc.terminate()
+                    except Exception:
+                        pass
+                    self._mac_dialog_proc = None
+                if sys.platform == "win32":
+                    try:
+                        import ctypes
+                        user32 = ctypes.windll.user32
+                        hwnd = user32.FindWindowW(None, "VIGIL//AI - EMERGENCY SLEEP ALERT")
+                        if hwnd:
+                            user32.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+                    except Exception:
+                        pass
 
     def mute(self):
         self.muted = True

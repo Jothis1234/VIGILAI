@@ -5,6 +5,7 @@ sound alerts, and real-time database session telemetry logging.
 Decoupling the capture/AI loop from HTTP /video_feed guarantees sleep detection runs
 at full speed even when the desktop window is minimized or in the background.
 """
+import sys
 import math
 import time
 import cv2
@@ -202,10 +203,15 @@ class VideoStreamManager:
             }
 
     def open_camera(self):
-        """Initializes OpenCV VideoCapture."""
+        """Initializes OpenCV VideoCapture across Windows (DSHOW) and macOS (AVFoundation)."""
         if self.camera is None or not self.camera.isOpened():
             try:
-                self.camera = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+                if sys.platform == "win32":
+                    self.camera = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+                elif sys.platform == "darwin":
+                    self.camera = cv2.VideoCapture(self.camera_index, cv2.CAP_AVFOUNDATION)
+                else:
+                    self.camera = cv2.VideoCapture(self.camera_index)
                 if not self.camera.isOpened():
                     self.camera = cv2.VideoCapture(self.camera_index)
 

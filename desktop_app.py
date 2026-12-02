@@ -41,30 +41,42 @@ print(f"APP_DIR: {APP_DIR}")
 print(f"BUNDLE_DIR: {BUNDLE_DIR}")
 print(f"IS_FROZEN: {IS_FROZEN}")
 
-# Windows Single-Instance Guard via Win32 Named Mutex
-try:
-    import ctypes
-    kernel32 = ctypes.windll.kernel32
-    user32 = ctypes.windll.user32
-    MUTEX_NAME = "Global\\SleepAI_SingleInstance_Mutex_2026"
-    mutex = kernel32.CreateMutexW(None, False, MUTEX_NAME)
-    if kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
-        print("[Launcher] Existing SleepAI instance detected. Focusing window.")
-        hwnd = user32.FindWindowW(None, "VIGIL//AI — Sleep & Drowsiness Detection System")
-        if hwnd:
-            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
-            user32.SetForegroundWindow(hwnd)
-        else:
-            user32.MessageBoxW(0, "SleepAI is already running.", "VIGIL//AI Notice", 0x40)
+# Single-Instance Guard (Win32 Named Mutex on Windows, flock on macOS/Linux)
+if sys.platform == "win32":
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        user32 = ctypes.windll.user32
+        MUTEX_NAME = "Global\\SleepAI_SingleInstance_Mutex_2026"
+        mutex = kernel32.CreateMutexW(None, False, MUTEX_NAME)
+        if kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+            print("[Launcher] Existing VIGIL AI instance detected. Focusing window.")
+            hwnd = user32.FindWindowW(None, "VIGIL//AI — Sleep & Drowsiness Detection System")
+            if hwnd:
+                user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+                user32.SetForegroundWindow(hwnd)
+            else:
+                user32.MessageBoxW(0, "VIGIL AI is already running.", "VIGIL AI Notice", 0x40)
+            sys.exit(0)
+    except Exception as e:
+        print(f"[Launcher] Mutex warning: {e}")
+else:
+    try:
+        import fcntl
+        _lock_fp = open(os.path.join(os.path.expanduser("~"), ".vigilai.lock"), "w")
+        fcntl.flock(_lock_fp, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("[Launcher] Existing VIGIL AI instance detected.")
         sys.exit(0)
-except Exception as e:
-    print(f"[Launcher] Mutex warning: {e}")
+    except Exception as e:
+        print(f"[Launcher] Lockfile warning: {e}")
 
 # Ensure Chromium/Edge WebView2 never suspends or blanks white when minimized or behind other apps
-os.environ.setdefault(
-    "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-    "--disable-backgrounding-occluded-windows --disable-renderer-backgrounding --autoplay-policy=no-user-gesture-required"
-)
+if sys.platform == "win32":
+    os.environ.setdefault(
+        "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+        "--disable-backgrounding-occluded-windows --disable-renderer-backgrounding --autoplay-policy=no-user-gesture-required"
+    )
 
 # Import core dependencies
 import webview
@@ -131,6 +143,8 @@ _is_nudging = False
 def _nudge_webview_repaint(window):
     """Forces WinForms and Edge WebView2 Chromium surface to repaint cleanly after restore."""
     global _is_nudging
+    if sys.platform != "win32":
+        return
     if _is_nudging:
         return
     with _repaint_lock:
@@ -184,11 +198,14 @@ def _schedule_repaint_nudge(window):
 def restore_desktop_window(window):
     """Thread-safe restore from minimized/background state without white blanking."""
     try:
-        native = getattr(window, "native", None)
-        if native is not None:
-            import System.Windows.Forms as WinForms
-            if native.WindowState == WinForms.FormWindowState.Minimized:
-                window.restore()
+        if sys.platform == "win32":
+            native = getattr(window, "native", None)
+            if native is not None:
+                import System.Windows.Forms as WinForms
+                if native.WindowState == WinForms.FormWindowState.Minimized:
+                    window.restore()
+        else:
+            window.restore()
         window.show()
     except Exception:
         try:
@@ -295,7 +312,11 @@ def main():
         err_msg = f"Application Launch Error:\n\n{e}\n\n{traceback.format_exc()}"
         print(err_msg)
         try:
-            ctypes.windll.user32.MessageBoxW(0, err_msg, "SleepAI Fatal Error", 0x10)
+            if sys.platform == "win32":
+                ctypes.windll.user32.MessageBoxW(0, err_msg, "VIGIL AI Fatal Error", 0x10)
+            elif sys.platform == "darwin":
+                import subprocess
+                subprocess.run(["osascript", "-e", f'display alert "VIGIL AI Fatal Error" message "{str(e)}" as critical'], check=False)
         except Exception:
             pass
         sys.exit(1)

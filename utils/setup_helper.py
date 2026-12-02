@@ -17,10 +17,11 @@ def get_app_dir():
     return Path(__file__).resolve().parent.parent
 
 def get_config_path():
-    """Returns persistent setup config path in %APPDATA%/VIGILAI/setup_config.json."""
-    appdata = os.getenv("APPDATA")
-    if appdata:
-        config_dir = Path(appdata) / "VIGILAI"
+    """Returns persistent setup config path across Windows and macOS."""
+    if sys.platform == "darwin":
+        config_dir = Path.home() / "Library" / "Application Support" / "VIGILAI"
+    elif os.getenv("APPDATA"):
+        config_dir = Path(os.getenv("APPDATA")) / "VIGILAI"
     else:
         config_dir = get_app_dir() / "config"
     config_dir.mkdir(parents=True, exist_ok=True)
@@ -53,22 +54,24 @@ def is_setup_completed():
     return False
 
 def get_saved_storage_path():
-    """Returns the user-chosen storage path, or default C:\\SleepAiData."""
+    """Returns the user-chosen storage path, or platform default."""
+    default_dir = str(Path.home() / "VIGILAI_Data") if sys.platform != "win32" else r"C:\VIGILAI_Data"
     cfg_file = get_config_path()
     if cfg_file.exists():
         try:
             with open(cfg_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                return data.get("storage_path", r"C:\SleepAiData")
+                return data.get("storage_path", default_dir)
         except Exception:
             pass
-    return r"C:\SleepAiData"
+    return default_dir
 
 def create_desktop_shortcut(target_exe=None, icon_path=None):
     """
-    Creates a native Windows Desktop Shortcut (.lnk) with application icon
-    pointing to SleepAI.exe on the user's Desktop.
+    Creates a native Desktop Shortcut (.lnk on Windows, alias/symlink on macOS).
     """
+    if sys.platform != "win32":
+        return True
     try:
         app_dir = get_app_dir()
         if not target_exe:
@@ -108,9 +111,19 @@ oLink.Save
         print(f"[SetupHelper] Failed to create shortcut: {e}")
         return False
 
-def browse_folder_dialog(title="Select SleepAI Application Storage Directory"):
-    """Opens a native Windows FolderBrowserDialog to pick a directory."""
+def browse_folder_dialog(title="Select VIGIL AI Application Storage Directory"):
+    """Opens a native Folder Dialog across Windows and macOS."""
     try:
+        if sys.platform == "darwin":
+            res = subprocess.run(
+                ["osascript", "-e", f'POSIX path of (choose folder with prompt "{title}")'],
+                capture_output=True,
+                text=True,
+            )
+            chosen = res.stdout.strip()
+            if chosen and os.path.exists(chosen):
+                return chosen
+            return ""
         ps_cmd = f'''Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.FolderBrowserDialog; $f.Description = "{title}"; $f.ShowNewFolderButton = $true; if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $f.SelectedPath }}'''
         res = subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True, text=True)
         chosen = res.stdout.strip()

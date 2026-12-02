@@ -1,7 +1,9 @@
 # Compiled binary (hosted via GitHub Releases due to >100 MB size limit)
 VIGILAI.exe
 SleepAI.exe
+*.dmg
 *.spec
+dmg_stage/
 installer_output/
 dist/
 build/
@@ -19,3 +21,4 @@ __pycache__/
 *$py.class
 *.egg-info/
 .pytest_cache/
+.vscode/
