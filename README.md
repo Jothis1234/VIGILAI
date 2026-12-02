@@ -1,12 +1,12 @@
-# VIGILAI — Sleep AI & Real-Time Sleep Detection App
+# VIGIL AI — Sleep AI & Real-Time Sleep Detection App
 
-**VIGILAI** (**Sleep AI** / **VIGIL//AI**) is a standalone Windows desktop **sleep detection app** built with Python, Flask, PyWebView, OpenCV, and Google MediaPipe Face Landmarker to monitor drowsiness and prolonged eye closure for computer workstation users in real time.
+**VIGIL AI** (**VIGILAI**) is a standalone Windows desktop **sleep detection app** built with Python, Flask, PyWebView, OpenCV, and Google MediaPipe Face Landmarker to monitor drowsiness and prolonged eye closure for computer workstation users in real time.
 
 ## Download & Install (Windows 10/11 64-bit)
 
-- **Official Website:** https://jothis1234.github.io/VIGILAI/
+- **Official Website:** https://vigilai-app.github.io/
 - **[Download VIGILAI_Setup.exe (Windows Setup Wizard Installer)](https://github.com/Jothis1234/VIGILAI/releases/download/v1.0.0/VIGILAI_Setup.exe)** *(Recommended — Next/Browse/Shortcut/Finish wizard + Uninstaller)*
-- **[Download SleepAI.exe (Portable Standalone EXE)](https://github.com/Jothis1234/VIGILAI/releases/download/v1.0.0/SleepAI.exe)**
+- **[Download VIGILAI.exe (Portable Standalone EXE)](https://github.com/Jothis1234/VIGILAI/releases/download/v1.0.0/VIGILAI.exe)**
 
 > Note: Compiled Windows binaries (`~131 MB`) are hosted via **GitHub Releases** because they exceed GitHub's 100 MB Git object limit.
 

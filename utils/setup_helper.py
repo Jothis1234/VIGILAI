@@ -17,10 +17,10 @@ def get_app_dir():
     return Path(__file__).resolve().parent.parent
 
 def get_config_path():
-    """Returns persistent setup config path in %APPDATA%/SleepAI/setup_config.json."""
+    """Returns persistent setup config path in %APPDATA%/VIGILAI/setup_config.json."""
     appdata = os.getenv("APPDATA")
     if appdata:
-        config_dir = Path(appdata) / "SleepAI"
+        config_dir = Path(appdata) / "VIGILAI"
     else:
         config_dir = get_app_dir() / "config"
     config_dir.mkdir(parents=True, exist_ok=True)
@@ -75,7 +75,7 @@ def create_desktop_shortcut(target_exe=None, icon_path=None):
             if getattr(sys, "frozen", False):
                 target_exe = sys.executable
             else:
-                target_exe = str(app_dir / "SleepAI.exe")
+                target_exe = str(app_dir / "VIGILAI.exe")
 
         if not icon_path:
             icon_candidate = app_dir / "app_icon.ico"
@@ -85,7 +85,7 @@ def create_desktop_shortcut(target_exe=None, icon_path=None):
                 icon_path = str(target_exe)
 
         desktop = Path(os.environ.get("USERPROFILE", "C:\\Users\\Default")) / "Desktop"
-        shortcut_file = desktop / "SleepAI.lnk"
+        shortcut_file = desktop / "VIGIL AI.lnk"
         working_dir = str(Path(target_exe).parent)
 
         vbs_code = f'''Set oWS = WScript.CreateObject("WScript.Shell")

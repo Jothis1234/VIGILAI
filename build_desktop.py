@@ -15,7 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent
 def build():
     print("=" * 65)
     print(" BUILDING NATIVE WINDOWS DESKTOP APPLICATION")
-    print(" Target: C:\\SleepAiexe\\SleepAI.exe (Windowed / No CMD / No Chrome)")
+    print(" Target: C:\\VIGIL AI\\VIGILAI.exe (Windowed / No CMD / No Chrome)")
     print("=" * 65)
 
     icon_path = BASE_DIR / "app_icon.ico"
@@ -77,7 +77,7 @@ def build():
         "--onefile",
         "--windowed",      # <--- Native Windowed Desktop App (NO CMD terminal window!)
         "--noconsole",     # <--- Ensure no console appears
-        "--name=SleepAI",
+        "--name=VIGILAI",
         *icon_arg,
         *data_args,
         *hidden_imports,
@@ -90,8 +90,8 @@ def build():
 
     result = subprocess.run(cmd, cwd=str(BASE_DIR))
     if result.returncode == 0:
-        dist_exe = BASE_DIR / "dist" / "SleepAI.exe"
-        target_exe = BASE_DIR / "SleepAI.exe"
+        dist_exe = BASE_DIR / "dist" / "VIGILAI.exe"
+        target_exe = BASE_DIR / "VIGILAI.exe"
 
         if dist_exe.exists():
             shutil.copy2(dist_exe, target_exe)

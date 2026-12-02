@@ -1,12 +1,12 @@
-; VIGIL//AI — Native Microsoft-Style Windows Setup Wizard (Inno Setup 6)
+; VIGIL AI — Native Microsoft-Style Windows Setup Wizard (Inno Setup 6)
 ; Produces VIGILAI_Setup.exe with Welcome -> Destination Browse -> Desktop Shortcut -> Progress -> Finish & Launch
 
-#define MyAppName "VIGIL//AI"
+#define MyAppName "VIGIL AI"
 #define MyAppShortName "VIGIL AI"
 #define MyAppVersion "1.0.0"
-#define MyAppPublisher "Jothis1234"
-#define MyAppURL "https://jothis1234.github.io/VIGILAI/"
-#define MyAppExeName "SleepAI.exe"
+#define MyAppPublisher "VIGIL AI"
+#define MyAppURL "https://vigilai-app.github.io/"
+#define MyAppExeName "VIGILAI.exe"
 
 [Setup]
 AppId={{B7D2F8E4-41A9-4C8B-9D31-5E87B1F92026}
@@ -15,8 +15,8 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
-AppSupportURL=https://github.com/Jothis1234/VIGILAI
-AppUpdatesURL=https://github.com/Jothis1234/VIGILAI/releases
+AppSupportURL=https://github.com/vigilai-app/vigilai-app.github.io
+AppUpdatesURL=https://github.com/vigilai-app/vigilai-app.github.io/releases
 DefaultDirName={localappdata}\Programs\VIGIL-AI
 DefaultGroupName={#MyAppShortName}
 PrivilegesRequired=lowest
@@ -27,10 +27,10 @@ DisableProgramGroupPage=yes
 DisableReadyPage=no
 DisableFinishedPage=no
 WizardStyle=modern
-SetupIconFile=C:\SleepAiexe\app_icon.ico
+SetupIconFile=C:\VIGIL AI\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName} — Sleep & Drowsiness Detection System
-OutputDir=C:\SleepAiexe\installer_output
+OutputDir=C:\VIGIL AI\installer_output
 OutputBaseFilename=VIGILAI_Setup
 Compression=lzma2/fast
 SolidCompression=no
@@ -48,13 +48,13 @@ WelcomeLabel2=This will install [name/ver] (AI Sleep & Drowsiness Detection Syst
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"
 
 [Files]
-Source: "C:\SleepAiexe\SleepAI.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\SleepAiexe\app_icon.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "C:\VIGIL AI\VIGILAI.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "C:\VIGIL AI\app_icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#MyAppShortName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\app_icon.ico"; Comment: "Launch VIGIL//AI Sleep & Drowsiness Detection System"
+Name: "{autoprograms}\{#MyAppShortName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\app_icon.ico"; Comment: "Launch VIGIL AI Sleep & Drowsiness Detection System"
 Name: "{autoprograms}\Uninstall {#MyAppShortName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppShortName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\app_icon.ico"; Comment: "Launch VIGIL//AI Sleep & Drowsiness Detection System"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppShortName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\app_icon.ico"; Comment: "Launch VIGIL AI Sleep & Drowsiness Detection System"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "&Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
@@ -62,7 +62,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "&Launch {#MyAppName}"; Flags: n
 [UninstallDelete]
 Type: files; Name: "{app}\desktop_app.log"
 Type: files; Name: "{app}\setup_config.json"
-Type: files; Name: "{userappdata}\SleepAI\setup_config.json"
+Type: files; Name: "{userappdata}\VIGILAI\setup_config.json"
 
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -93,7 +93,7 @@ begin
       '    "installed_via_wizard": true' + #13#10 +
       '}';
 
-    AppDataDir := ExpandConstant('{userappdata}\SleepAI');
+    AppDataDir := ExpandConstant('{userappdata}\VIGILAI');
     ForceDirectories(AppDataDir);
     SaveStringToFile(AppDataDir + '\setup_config.json', JsonText, False);
     SaveStringToFile(AppDir + '\setup_config.json', JsonText, False);
