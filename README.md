@@ -1,20 +1,21 @@
-# VIGIL//AI — Sleep & Drowsiness Detection System
+# VIGILAI — Sleep AI & Real-Time Sleep Detection App
 
-**VIGIL//AI** (`SleepAI.exe`) is a standalone native Windows desktop application built with Python, Flask, PyWebView, OpenCV, and Google MediaPipe Face Landmarker to monitor drowsiness and prolonged eye closure for computer workstation users in real time.
+**VIGILAI** (**Sleep AI** / **VIGIL//AI**) is a standalone Windows desktop **sleep detection app** built with Python, Flask, PyWebView, OpenCV, and Google MediaPipe Face Landmarker to monitor drowsiness and prolonged eye closure for computer workstation users in real time.
 
-## Website & Download (Windows 10/11 64-bit)
+## Download & Install (Windows 10/11 64-bit)
 
 - **Official Website:** https://jothis1234.github.io/VIGILAI/
-- **[Download SleepAI.exe (Latest Release)](https://github.com/Jothis1234/VIGILAI/releases/latest)**
+- **[Download VIGILAI_Setup.exe (Windows Setup Wizard Installer)](https://github.com/Jothis1234/VIGILAI/releases/download/v1.0.0/VIGILAI_Setup.exe)** *(Recommended — Next/Browse/Shortcut/Finish wizard + Uninstaller)*
+- **[Download SleepAI.exe (Portable Standalone EXE)](https://github.com/Jothis1234/VIGILAI/releases/download/v1.0.0/SleepAI.exe)**
 
-> Note: `SleepAI.exe` (~130 MB) is distributed via **GitHub Releases** because it exceeds GitHub's 100 MB single-file Git object limit.
+> Note: Compiled Windows binaries (`~131 MB`) are hosted via **GitHub Releases** because they exceed GitHub's 100 MB Git object limit.
 
 ## Key Features
 
-- **Native Desktop Window (Zero CMD / Zero Browser):** Powered by Flask + PyWebView (Edge WebView2) with a first-run setup wizard and optional desktop shortcut creation.
-- **478-Landmark Real-Time AI Tracking:** Uses Google MediaPipe Face Landmarker (`face_landmarker.task`) to compute Eye Aspect Ratio (EAR), Mouth Aspect Ratio (MAR), Head Pose (PnP pitch/roll), blink rate, and PERCLOS.
-- **Schmitt Trigger Hysteresis & Background Immunity:** Dual EAR thresholds suppress blink/display flicker false alarms, while multi-face foreground operator locking ignores background faces (such as televisions or secondary screens).
-- **Multi-Layer Acoustic & Visual Alarm (10s Rule):** Sustained eye closure exceeding 10 seconds activates a compressed emergency siren across PortAudio (`sounddevice`), Windows MCI, and `winsound`, paired with an always-on-top system-modal alert popup.
+- **Native Windows Setup & Desktop Window:** Microsoft-style Windows Setup Wizard (`VIGILAI_Setup.exe`) and browser-free PyWebView desktop interface (Zero CMD / Zero Chrome).
+- **Sleep AI 478-Landmark Tracking:** Uses Google MediaPipe Face Landmarker (`face_landmarker.task`) to compute Eye Aspect Ratio (EAR), Mouth Aspect Ratio (MAR), Head Pose (PnP pitch/roll), blink rate, and PERCLOS.
+- **Schmitt Trigger Hysteresis & TV Immunity:** Dual EAR thresholds suppress blink/display flicker false alarms, while foreground operator locking ignores background faces (televisions or other screens).
+- **Multi-Layer Acoustic & Visual Alarm (10s Rule):** Sustained eye closure exceeding 10 seconds triggers a high-penetration siren across PortAudio (`sounddevice`), Windows MCI, and `winsound`, paired with an always-on-top system alert popup.
 - **Dual Database & Analytics:** Supports MySQL (primary) with automatic SQLite fallback, live telemetry charts, session reports, and CSV export.
 
 ## Running from Source
@@ -25,9 +26,10 @@ pip install pywebview sounddevice
 python desktop_app.py
 ```
 
-## Building the Executable
+## Building Standalone EXE & Windows Installer
 
 ```bash
 pip install pyinstaller
 python build_desktop.py
+# Then compile installer.iss with Inno Setup 6 to produce installer_output/VIGILAI_Setup.exe
 ```
