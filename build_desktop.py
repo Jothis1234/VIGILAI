@@ -46,12 +46,9 @@ def _prune_unused_bundle_files(dist_dir: Path):
     for mp_info in internal.glob("mediapipe-*.dist-info"):
         _rm(mp_info / "licenses")
 
-    # 3. Remove unused non-Windows-x64 PyWebView & PortAudio binaries
+    # 3. Remove unused non-Windows PyWebView & PortAudio binaries (keep win-x86/win-arm64 runtimes as PyWebView checks them)
     for rel in [
         "webview/lib/pywebview-android.jar",
-        "webview/lib/WebBrowserInterop.x86.dll",
-        "webview/lib/runtimes/win-x86",
-        "webview/lib/runtimes/win-arm64",
         "webview/platforms/android",
         "webview/platforms/cocoa.py",
         "webview/platforms/gtk.py",

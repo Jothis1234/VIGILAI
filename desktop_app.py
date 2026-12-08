@@ -87,7 +87,7 @@ if sys.platform == "win32":
                 matches = []
 
                 def _cb(h, lp):
-                    if user32.IsWindowVisibleW(h):
+                    if user32.IsWindowVisible(h):
                         ln = user32.GetWindowTextLengthW(h)
                         if ln > 0:
                             buf = ctypes.create_unicode_buffer(ln + 1)
@@ -171,14 +171,26 @@ def _find_edge_or_chrome():
 
 
 def _launch_browser_app_fallback(url):
-    """Launches Edge/Chrome in clean frameless App Mode (--app=URL) or default browser."""
+    """Launches Edge/Chrome in isolated frameless App Mode (--app=URL) so proc stays alive cleanly."""
     exe = _find_edge_or_chrome()
     if exe:
+        import tempfile
+        profile_dir = Path(tempfile.gettempdir()) / "vigilai_browser_app"
+        profile_dir.mkdir(parents=True, exist_ok=True)
         print(f"[DesktopApp] Launching App-Mode Browser Window: {exe} --app={url}")
         try:
-            proc = subprocess.Popen([exe, f"--app={url}", "--window-size=1320,850"])
+            t_start = time.time()
+            proc = subprocess.Popen([
+                exe,
+                f"--app={url}",
+                f"--user-data-dir={profile_dir}",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--window-size=1320,850",
+            ])
             proc.wait()
-            return
+            if time.time() - t_start >= 3.0:
+                return
         except Exception as e:
             print(f"[DesktopApp] App-mode browser launch warning: {e}")
 
