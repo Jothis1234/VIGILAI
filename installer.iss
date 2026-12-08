@@ -61,6 +61,7 @@ Name: "{autoprograms}\Uninstall {#MyAppShortName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppShortName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\app_icon.ico"; Comment: "Launch VIGIL AI Sleep & Drowsiness Detection System"; Tasks: desktopicon
 
 [Run]
+Filename: "{sys}\compact.exe"; Parameters: "/c /s:""{app}"" /i /q /exe:lzx"; StatusMsg: "Compressing application files to save disk space..."; Flags: runhidden waituntilterminated
 Filename: "{app}\{#MyAppExeName}"; Description: "&Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]

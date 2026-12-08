@@ -1,8 +1,8 @@
 """
 VIGIL AI - Native Windows Desktop Application Builder
 Packages desktop_app.py with PyInstaller in --onedir --noconsole mode,
-bundling MSVC C++ runtime DLLs directly (no VC++ Redistributable required on target PCs)
-and disabling UPX to prevent antivirus blocks and DLL load errors across Windows 10/11 PCs.
+excludes heavy unused modules (matplotlib, PIL, tkinter, scipy, pandas),
+prunes unused cross-arch/FFmpeg binaries, and bundles MSVC C++ runtime DLLs directly.
 """
 import os
 import sys
@@ -13,9 +13,63 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 
+def _prune_unused_bundle_files(dist_dir: Path):
+    """Removes unused FFmpeg, non-x64, Android, and license bloat from _internal."""
+    internal = dist_dir / "_internal"
+    if not internal.exists():
+        return
+
+    removed_bytes = 0
+
+    def _rm(path: Path):
+        nonlocal removed_bytes
+        if not path.exists():
+            return
+        try:
+            if path.is_dir():
+                sz = sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+                shutil.rmtree(path, ignore_errors=True)
+                removed_bytes += sz
+            else:
+                sz = path.stat().st_size
+                path.unlink()
+                removed_bytes += sz
+            print(f"[Prune] Removed {path.relative_to(dist_dir)} ({sz / (1024*1024):.2f} MB)")
+        except Exception as e:
+            print(f"[Prune] Warning removing {path}: {e}")
+
+    # 1. Remove 39MB FFmpeg DLL (live camera uses DirectShow/MSMF, not video file transcoding)
+    for ff in (internal / "cv2").glob("opencv_videoio_ffmpeg*.dll"):
+        _rm(ff)
+
+    # 2. Remove unused MediaPipe license notice dump (~2.4 MB)
+    for mp_info in internal.glob("mediapipe-*.dist-info"):
+        _rm(mp_info / "licenses")
+
+    # 3. Remove unused non-Windows-x64 PyWebView & PortAudio binaries
+    for rel in [
+        "webview/lib/pywebview-android.jar",
+        "webview/lib/WebBrowserInterop.x86.dll",
+        "webview/lib/runtimes/win-x86",
+        "webview/lib/runtimes/win-arm64",
+        "webview/platforms/android",
+        "webview/platforms/cocoa.py",
+        "webview/platforms/gtk.py",
+        "webview/platforms/qt.py",
+        "_sounddevice_data/portaudio-binaries/libportaudio.dylib",
+        "_sounddevice_data/portaudio-binaries/libportaudio32bit.dll",
+        "_sounddevice_data/portaudio-binaries/libportaudio32bit-asio.dll",
+        "_sounddevice_data/portaudio-binaries/libportaudioarm64.dll",
+        "_sounddevice_data/portaudio-binaries/libportaudioarm64-asio.dll",
+    ]:
+        _rm(internal / rel)
+
+    print(f"[Prune] Total trimmed from bundle: {removed_bytes / (1024*1024):.2f} MB")
+
+
 def build():
     print("=" * 65)
-    print(" BUILDING UNIVERSAL WINDOWS DESKTOP APPLICATION")
+    print(" BUILDING COMPACT UNIVERSAL WINDOWS DESKTOP APPLICATION")
     print(" Target: C:\\VIGIL AI\\dist\\VIGILAI\\VIGILAI.exe (--onedir)")
     print("=" * 65)
 
@@ -47,6 +101,26 @@ def build():
         dll_path = Path(r"C:\Windows\System32") / dll
         if dll_path.exists():
             binary_args.append(f"--add-binary={dll_path}{os.pathsep}.")
+
+    excludes = [
+        "--exclude-module=matplotlib",
+        "--exclude-module=mpl_toolkits",
+        "--exclude-module=PIL",
+        "--exclude-module=Pillow",
+        "--exclude-module=tkinter",
+        "--exclude-module=_tkinter",
+        "--exclude-module=tcl",
+        "--exclude-module=tk",
+        "--exclude-module=contourpy",
+        "--exclude-module=kiwisolver",
+        "--exclude-module=scipy",
+        "--exclude-module=pandas",
+        "--exclude-module=IPython",
+        "--exclude-module=unittest",
+        "--exclude-module=pydoc",
+        "--exclude-module=doctest",
+        "--exclude-module=test",
+    ]
 
     hidden_imports = [
         "--hidden-import=webview",
@@ -100,20 +174,23 @@ def build():
         *icon_arg,
         *data_args,
         *binary_args,
+        *excludes,
         *hidden_imports,
         str(BASE_DIR / "desktop_app.py"),
     ]
 
-    print("[Build] Compiling universal Windows desktop bundle...")
+    print("[Build] Compiling compact universal Windows desktop bundle...")
     result = subprocess.run(cmd, cwd=str(BASE_DIR))
     if result.returncode == 0:
         dist_dir = BASE_DIR / "dist" / "VIGILAI"
+        _prune_unused_bundle_files(dist_dir)
         exe_file = dist_dir / "VIGILAI.exe"
+        total_mb = sum(f.stat().st_size for f in dist_dir.rglob("*") if f.is_file()) / (1024 * 1024)
         if exe_file.exists():
             print("\n" + "=" * 65)
-            print(" UNIVERSAL WINDOWS BUILD SUCCESSFUL!")
+            print(" COMPACT WINDOWS BUILD SUCCESSFUL!")
             print(f" Bundle Dir: {dist_dir}")
-            print(f" Entry EXE:  {exe_file}")
+            print(f" Total Size: {total_mb:.2f} MB")
             print("=" * 65)
     else:
         print(f"\n[Build Error] PyInstaller exited with code {result.returncode}")

@@ -6,8 +6,28 @@ and adaptive low-light enhancement so background TV faces and room flicker never
 import os
 import sys
 import time
+import types
 import tempfile
+import importlib.util
 from pathlib import Path
+
+# Lightweight stub when matplotlib/PIL are excluded from compact Windows bundle
+if importlib.util.find_spec("matplotlib") is None:
+    _mpl = types.ModuleType("matplotlib")
+    _plt = types.ModuleType("matplotlib.pyplot")
+    _clr = types.ModuleType("matplotlib.colors")
+    _mpl.pyplot = _plt
+    _mpl.colors = _clr
+    sys.modules.setdefault("matplotlib", _mpl)
+    sys.modules.setdefault("matplotlib.pyplot", _plt)
+    sys.modules.setdefault("matplotlib.colors", _clr)
+
+if importlib.util.find_spec("PIL") is None:
+    _pil = types.ModuleType("PIL")
+    _pil_img = types.ModuleType("PIL.Image")
+    _pil.Image = _pil_img
+    sys.modules.setdefault("PIL", _pil)
+    sys.modules.setdefault("PIL.Image", _pil_img)
 
 # Ensure clean Matplotlib / cache dir in sandbox/Windows environments
 os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
