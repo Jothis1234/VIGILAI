@@ -54,8 +54,12 @@ def is_setup_completed():
     return False
 
 def get_saved_storage_path():
-    """Returns the user-chosen storage path, or platform default."""
-    default_dir = str(Path.home() / "VIGILAI_Data") if sys.platform != "win32" else r"C:\VIGILAI_Data"
+    """Returns the user-chosen storage path, or writable platform default."""
+    if sys.platform != "win32":
+        default_dir = str(Path.home() / "VIGILAI_Data")
+    else:
+        local_app = os.getenv("LOCALAPPDATA") or str(Path.home() / "Documents")
+        default_dir = str(Path(local_app) / "VIGILAI" / "Data")
     cfg_file = get_config_path()
     if cfg_file.exists():
         try:

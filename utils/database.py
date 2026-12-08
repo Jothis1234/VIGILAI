@@ -22,13 +22,13 @@ class DatabaseManager:
     def _init_active_engine(self):
         """Attempts connection to MySQL; if unavailable, activates SQLite resilient engine."""
         try:
-            # Check if MySQL is reachable
+            # Check if MySQL is reachable (fast 1s timeout so offline PCs boot quickly)
             conn = pymysql.connect(
                 host=self.config.DB_HOST,
                 port=self.config.DB_PORT,
                 user=self.config.DB_USER,
                 password=self.config.DB_PASSWORD,
-                connect_timeout=3
+                connect_timeout=1
             )
             with conn.cursor() as cursor:
                 # Ensure database exists

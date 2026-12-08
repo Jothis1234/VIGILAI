@@ -1,5 +1,6 @@
-; VIGIL AI — Native Microsoft-Style Windows Setup Wizard (Inno Setup 6)
-; Produces VIGILAI_Setup.exe with Welcome -> Destination Browse -> Desktop Shortcut -> Progress -> Finish & Launch
+; VIGIL AI — Universal Windows 10/11 Setup Wizard (Inno Setup 6)
+; Produces single-file VIGILAI_Setup.exe with Welcome -> Browse -> Desktop Shortcut -> Progress -> Launch
+; Installs --onedir bundle + MSVC runtime DLLs for fast, reliable startup across all Windows PCs.
 
 #define MyAppName "VIGIL AI"
 #define MyAppShortName "VIGIL AI"
@@ -17,6 +18,9 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL=https://github.com/vigilai-app/vigilai-app.github.io
 AppUpdatesURL=https://github.com/vigilai-app/vigilai-app.github.io/releases
+MinVersion=10.0
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 DefaultDirName={localappdata}\Programs\VIGIL-AI
 DefaultGroupName={#MyAppShortName}
 PrivilegesRequired=lowest
@@ -33,7 +37,7 @@ UninstallDisplayName={#MyAppName} — Sleep & Drowsiness Detection System
 OutputDir=C:\VIGIL AI\installer_output
 OutputBaseFilename=VIGILAI_Setup
 Compression=lzma2/fast
-SolidCompression=no
+SolidCompression=yes
 CloseApplications=yes
 RestartApplications=no
 
@@ -42,13 +46,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 WelcomeLabel1=Welcome to the [name] Setup Wizard
-WelcomeLabel2=This will install [name/ver] (AI Sleep & Drowsiness Detection System) on your computer.%n%nIt runs as a standalone Windows desktop application without requiring a browser or command prompt.%n%nClick Next to continue, or Cancel to exit Setup.
+WelcomeLabel2=This will install [name/ver] (AI Sleep & Drowsiness Detection System) on your computer.%n%nWorks on Windows 10 and Windows 11 (64-bit) without requiring Python or external setup.%n%nClick Next to continue, or Cancel to exit Setup.
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"
 
 [Files]
-Source: "C:\VIGIL AI\VIGILAI.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "C:\VIGIL AI\dist\VIGILAI\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "C:\VIGIL AI\app_icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
@@ -73,7 +77,7 @@ begin
   if CurStep = ssPostInstall then
   begin
     AppDir := ExpandConstant('{app}');
-    StoragePath := AppDir + '\Data';
+    StoragePath := ExpandConstant('{localappdata}\VIGILAI\Data');
     ForceDirectories(StoragePath + '\database');
     ForceDirectories(StoragePath + '\sessions');
 

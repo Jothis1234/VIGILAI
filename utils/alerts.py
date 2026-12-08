@@ -111,13 +111,24 @@ class AlertManager:
         self._pcm_float32 = (compressed * 0.98).astype(np.float32)
         int16_data = np.clip(compressed * 32700.0, -32768, 32767).astype("<i2")
 
-        with wave.open(str(file_path), "wb") as wav_file:
-            wav_file.setnchannels(1)
-            wav_file.setsampwidth(2)
-            wav_file.setframerate(sr)
-            wav_file.writeframes(int16_data.tobytes())
-
-        print(f"[AlertManager] Synthesized high-RMS emergency siren at {file_path}")
+        try:
+            with wave.open(str(file_path), "wb") as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(sr)
+                wav_file.writeframes(int16_data.tobytes())
+            print(f"[AlertManager] Synthesized high-RMS emergency siren at {file_path}")
+        except Exception as e:
+            if not Path(file_path).exists():
+                import tempfile
+                fallback_wav = Path(tempfile.gettempdir()) / "vigilai_alert.wav"
+                with wave.open(str(fallback_wav), "wb") as wav_file:
+                    wav_file.setnchannels(1)
+                    wav_file.setsampwidth(2)
+                    wav_file.setframerate(sr)
+                    wav_file.writeframes(int16_data.tobytes())
+                self.sound_file = fallback_wav
+                print(f"[AlertManager] Using temp alert WAV at {fallback_wav} ({e})")
 
     def trigger_sleep_alarm(self, duration=None, message="Sleep detected! Warning siren sounding for 10s", show_popup=True):
         """

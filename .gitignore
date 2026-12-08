@@ -1,5 +1,6 @@
 # Compiled binary (hosted via GitHub Releases due to >100 MB size limit)
 VIGILAI.exe
+VIGILAI_Setup.exe
 SleepAI.exe
 *.dmg
 *.spec
